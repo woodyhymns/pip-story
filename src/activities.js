@@ -111,3 +111,49 @@ function details(id){
   if(id.startsWith('night'))return [[291,102],[564,42],[809,115],[235,258],[940,72],[453,201],[677,119]].map(([x,y],i)=>coords(x,y,'twinkle t'+i)).join('')
   return ''
 }
+
+// The rainbow is painted around (615,343). Follow it in either direction.
+// Keep a trace on the arc separate from horizontal page gestures.
+let trace=null
+function markArc(e){
+  const scene=trace.target.closest('.scene')
+  const rect=scene.getBoundingClientRect()
+  const portrait=matchMedia('(max-width:650px) and (orientation:portrait)').matches
+  const x=(e.clientX-rect.left)/rect.width*(portrait?980:1200)+(portrait?110:0)
+  const y=(e.clientY-rect.top)/rect.height*(portrait?810:520)-(portrait?150:0)
+  const dx=x-615,dy=343-y,radius=Math.hypot(dx,dy)
+  if(radius<99||radius>385||dy<0)return
+  const n=Math.round(Math.atan2(dy,dx)*16/Math.PI)
+  if(scene.querySelector('[data-spark="'+n+'"]'))return
+  const a=n/16*Math.PI
+  const spark=document.createElement('i')
+  spark.className='scenery trail-star'
+  spark.dataset.spark=n
+  spark.style.setProperty('--x',615+233*Math.cos(a))
+  spark.style.setProperty('--y',343-233*Math.sin(a))
+  scene.appendChild(spark)
+  if(scene.querySelectorAll('.trail-star').length===11){
+    scene.classList.add('traced')
+    burst(trace.target)
+    say('rainbow')
+  }
+}
+document.addEventListener('pointerdown',e=>{
+  const target=e.target.closest('.spot[data-id=rainbow]')
+  if(!target||!e.isPrimary||e.button!==0)return
+  target.setPointerCapture(e.pointerId)
+  stop()
+  trace={target,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}
+  markArc(e)
+})
+document.addEventListener('pointermove',e=>{
+  if(!trace||trace.id!==e.pointerId)return
+  if(Math.hypot(e.clientX-trace.x,e.clientY-trace.y)>9)trace.moved=true
+  if(trace.moved)markArc(e)
+})
+document.addEventListener('pointerup',e=>{
+  if(!trace||trace.id!==e.pointerId)return
+  if(trace.moved)suppress=true
+  trace=null
+})
+document.addEventListener('pointercancel',()=>{trace=null})

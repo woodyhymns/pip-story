@@ -64,6 +64,12 @@ try{
   await page.locator('[data-act=choose][data-id="1"]').click()
   await page.waitForSelector('.lit')
   await page.waitForFunction(()=>document.querySelector('.drawing').naturalWidth>1000)
+  await page.goto(base+'#night/5')
+  await page.waitForSelector('.stage[data-page=night4]')
+  await page.locator('[data-act=next]').click()
+  assert(new URL(page.url()).hash==='#night/6')
+  await page.goto(base+'#rain')
+  await page.waitForSelector('.stage[data-page=rain0]')
   assert.deepEqual(errors,[])
   console.log('PASS',base,'English, touch audio, pages, blending, game, service worker, offline reload, audio ranges, desktop art')
 }finally{await browser.close();server.close()}

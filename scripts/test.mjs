@@ -206,8 +206,24 @@ async function touch(){
   await swipe(row.x+12,row.y+40,row.x+row.width-9,row.y+40)
   await p.waitForFunction(()=>window.spoken.includes('stop'))
   assert.deepEqual((await p.evaluate(()=>window.spoken)).slice(-5),['sound-s','sound-t','sound-o','sound-p','stop'])
+  await p.locator('.close').tap()
+  await p.locator('nav [data-id=story]').tap()
+  await p.locator('.episode').tap()
+  await p.locator('[data-act=jump][data-id="1-5"]').tap()
+  const picture=await p.locator('.scene').boundingBox()
+  for(let j=1;j<16;j++){
+    const a=(16-j)*Math.PI/16
+    const x=picture.x+picture.width*(615+233*Math.cos(a)-110)/980
+    const y=picture.y+picture.height*(343-233*Math.sin(a)+150)/810
+    await send(j===1?'touchStart':'touchMove',x,y)
+  }
+  await send('touchEnd')
+  assert.equal(await p.locator('.traced').count(),1)
+  assert.equal(await p.evaluate(()=>page),5)
+  assert.equal(await p.locator('dialog[open]').count(),0)
+
   await p.close()
-  console.log('Touchscreen point, page swipes, canceled drop, basket drag and tap')
+  console.log('Rainbow trace, sound blending, touchscreen point, page swipes, canceled drop, basket drag and tap')
 }
 
 

@@ -6,9 +6,9 @@ An English picture-book reader for young children and their grown-ups. Read alon
 
 | Story | Try it together | Sound practice |
 | --- | --- | --- |
-| Pip’s Picnic | Count the berries. Pack a real basket and say “In it goes!” | red, in, stop |
-| Room for Two | Make a roof with your hands. Can two little fingers fit? | sun, bee, rain |
-| One Little Light | Find the fireflies. Blink a secret goodnight message. | moon, star, bug |
+| [Pip’s Picnic](https://woodyhymns.github.io/pip-story/#picnic) | Count the berries. Pack a real basket and say “In it goes!” | red, in, stop |
+| [Room for Two](https://woodyhymns.github.io/pip-story/#rain) | Make a roof with your hands. Can two little fingers fit? | sun, bee, rain |
+| [One Little Light](https://woodyhymns.github.io/pip-story/#night) | Find the fireflies. Blink a secret goodnight message. | moon, star, bug |
 
 ## Reading together
 

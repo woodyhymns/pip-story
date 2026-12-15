@@ -737,3 +737,17 @@ body[data-theme=midnight] .primary{background:#766bd5}
   .lines .wonder{font-size:12px;min-height:24px;margin-top:5px}
   .caption{padding-bottom:10px}
 }
+
+.spot[data-id=rainbow]{touch-action:none;border-radius:48% 48% 16% 16%}
+.trail-star{width:3.3%;aspect-ratio:1;clip-path:polygon(50% 0,63% 33%,100% 37%,72% 60%,80% 99%,50% 77%,20% 99%,28% 60%,0 37%,37% 33%);background:#fffbd9;animation:pop .32s}
+.traced .trail-star{background:#fffa9e}
+[data-page=picnic3] .spot[data-id=apple]{animation:rollhit 1.85s ease-in-out both}
+[data-page=picnic3].caught .spot[data-id=apple]{animation:none}
+@keyframes rollhit{0%{margin-left:-17%;margin-top:-7%}55%{margin-left:-3.64%;margin-top:0}72%{margin-left:-1.82%;margin-top:-1.6%}100%{margin:0}}
+
+.spot[data-id=rainbow]{
+  z-index:1;
+  clip-path:polygon(0 100%,3% 72%,10% 45%,22% 21%,36% 4%,50% 0,64% 4%,78% 21%,90% 45%,97% 72%,100% 100%,84% 100%,80% 76%,71% 57%,59% 46%,50% 43%,41% 46%,29% 57%,20% 76%,16% 100%);
+}
+.stage>.episode,.expand{z-index:2}
+.bubble{z-index:3}

@@ -196,7 +196,7 @@ const regions={
   rain2:[['leaf',753,219,337,229,74,32],['pip',388,280,266,211,30,76],['rain',537,118,119,117]],
   rain3:[['leaf',608,138,500,182,48,48],['bee',716,352,152,127,66,58],['pip',443,328,194,166]],
   rain4:[['sun',704,142,213,194,37,76],['bee',751,314,184,143],['pip',393,296,237,167],['leaf',520,437,197,74]],
-  rain5:[['rainbow',601,133,449,189,44,35],['bee',755,307,179,147,74,62],['pip',423,328,228,179]]
+  rain5:[['rainbow',615,180,629,304,46,25],['bee',755,307,179,147,74,62],['pip',423,328,228,179]]
 }
 function spot([key,x,y,w,h,u,v]){
   return `<button data-act="point" data-id="${key}" class="spot" style="--x:${x};--y:${y};--w:${w};--h:${h}" aria-label="Hear ${pretty(key)}">${u&&prefs.spots?`<i style="left:${u}%;top:${v}%"></i>`:''}</button>`
@@ -256,6 +256,24 @@ function story(){
       <div class="options"><button data-act="speed" class="rate" aria-label="Reading speed">${prefs.speed.toFixed(prefs.speed===0.85?2:1)}× ${icon('down',16)}</button>${toggle('auto','Auto-turn')}</div>
     </div>
   </section>`
+  if(location.hash){
+    try{history.replaceState(null,'','#'+book().id+(page?'/'+(page+1):''))}catch{}
+  }
+  if(location.protocol!=='file:'){
+    const drawing=$('.drawing')
+    const next=last()?null:book().id+(page+1)
+    const mobile=matchMedia('(max-width:650px) and (orientation:portrait)').matches
+    drawing.fetchPriority='high'
+    drawing.style.background='url("'+art['thumb-'+id]+'") center/cover'
+    drawing.addEventListener('load',()=>{
+      if(next&&drawing.isConnected){
+        const image=new Image()
+        image.fetchPriority='low'
+        image.src=art[(mobile?'small-':'')+next]
+      }
+    },{once:true})
+  }
+
 }
 function turn(i,listen=true){
   if(i<0||i>=book().pages.length)return
@@ -543,7 +561,7 @@ window.addEventListener('blur',clearCarry)
 let drag=null,suppress=false
 document.addEventListener('pointerdown',e=>{
   suppress=false
-  if(e.target.closest('.scene'))drag=[e.clientX,e.clientY]
+  if(e.target.closest('.scene')&&!e.target.closest('.spot[data-id=rainbow]'))drag=[e.clientX,e.clientY]
 })
 document.addEventListener('pointercancel',()=>drag=null)
 document.addEventListener('pointerup',e=>{
@@ -621,4 +639,21 @@ document.addEventListener('keydown',e=>{
 })
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
 window.addEventListener('pagehide',stop)
-render()
+// A link can open a specific book or page without triggering audio.
+function followLink(){
+  const [name,number]=location.hash.slice(1).split('/')
+  const i=books.findIndex(b=>b.id===name)
+  if(i===-1)return false
+  const at=Number(number||1)-1
+  if(!Number.isInteger(at)||!books[i].pages[at])return false
+  stop()
+  if(panel.open){panel.close();modal=''}
+  mode='story'
+  prefs.episode=episode=i
+  prefs.pages[i]=page=at
+  save()
+  render()
+  return true
+}
+window.addEventListener('hashchange',followLink)
+if(!followLink())render()
