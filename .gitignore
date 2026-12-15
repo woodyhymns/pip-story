@@ -1,0 +1,6 @@
+node_modules/
+work/
+qa/
+dist/
+index.html
+.DS_Store

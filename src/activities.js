@@ -1,0 +1,113 @@
+// Play the recorded sounds in order, keeping vowel teams together.
+// The queue preserves every sound even when a child swipes very quickly.
+let sweep=null
+function soundLinks(){
+  return `<span>Sound it out</span> ${book().sounds.map(w=>`<button data-act="sound" data-id="${w}" aria-label="Sound out ${w}">${blends[w].map(c=>`<b>${c}</b>`).join('')}</button>`).join('')}`
+}
+function soundBoard(){
+  return `<div class="blend-board">
+    <p>Tap a sound, then slide across.</p>
+    <div class="sound-tiles">${blends[phonicsWord].map((c,i)=>`<button data-act="piece" data-piece="${i}" data-id="${i}" aria-label="Sound ${i+1}, ${c}"><span lang="en">${c}</span><i></i></button>`).join('')}</div>
+    <div class="trail" aria-hidden="true">${pic('pip')}<i></i>${icon('next',21)}</div>
+    <div class="actions"><button class="pill" data-act="model">${icon('play',16)}Blend</button>
+    <button class="green pill" data-act="whole">${icon('speaker',22)}<b lang="en">${phonicsWord}</b></button></div>
+    <button class="more-word" data-act="nextsound">Next word ${icon('next',16)}</button></div>`
+}
+function piece(w,i,done){
+  const tile=$('[data-piece="'+i+'"]')
+  tile?.classList.add('playing-sound')
+  play('sound-'+blends[w][i],()=>{
+    tile?.classList.remove('playing-sound')
+    done()
+  })
+}
+function hearTile(i){
+  stop()
+  piece(phonicsWord,i,stop)
+}
+function blend(w,done,whole){
+  let i=0
+  function next(){
+    if(i<blends[w].length)piece(w,i++,()=>later(next,whole?80:155))
+    else if(whole){
+      $('[data-act="whole"]')?.classList.add('talking')
+      play(w,done)
+    }else done()
+  }
+  next()
+}
+function continueSweep(){
+  if(!sweep||sweep.busy)return
+  const state=sweep
+  if(state.next<=state.upto){
+    state.busy=true
+    piece(phonicsWord,state.next++,()=>{
+      state.busy=false
+      if(sweep===state)continueSweep()
+    })
+  }else if(state.released){
+    sweep=null
+    if(state.start===0&&state.upto===blends[phonicsWord].length-1){
+      $('[data-act="whole"]').classList.add('talking')
+      later(()=>play(phonicsWord,stop),140)
+    }else stop()
+  }
+}
+document.addEventListener('pointerdown',e=>{
+  const tile=e.target.closest('[data-act="piece"]')
+  if(!tile||!e.isPrimary||e.button!==0)return
+  stop()
+  const i=Number(tile.dataset.id)
+  sweep={id:e.pointerId,start:i,next:i,upto:i,busy:false,released:false}
+  tile.setPointerCapture(e.pointerId)
+  continueSweep()
+})
+document.addEventListener('pointermove',e=>{
+  if(!sweep||e.pointerId!==sweep.id||sweep.released)return
+  const row=$('.sound-tiles')?.getBoundingClientRect()
+  if(!row||e.clientY<row.top-40||e.clientY>row.bottom+40)return
+  for(const tile of $$('[data-act="piece"]')){
+    if(e.clientX>=tile.getBoundingClientRect().left+5)sweep.upto=Math.max(sweep.upto,+tile.dataset.id)
+  }
+  continueSweep()
+})
+document.addEventListener('pointerup',e=>{
+  if(!sweep||e.pointerId!==sweep.id)return
+  sweep.released=true
+  suppress=true
+  continueSweep()
+})
+document.addEventListener('pointercancel',()=>{if(sweep)stop()})
+
+function invite(){
+  if(!$('.reader')||panel.open)return
+  stop()
+  $('.stage').classList.add('waiting')
+  $('.wonder').classList.add('talking')
+  $('.trans').classList.add('talking')
+  play(book().id+'-ask-'+page,()=>later(stop,500))
+}
+function burst(el){
+  const stage=el.closest('.stage')
+  if(!stage||!prefs.motion||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  const box=el.getBoundingClientRect(),r=stage.getBoundingClientRect()
+  for(let i=0;i<12;i++){
+    const speck=document.createElement('i')
+    const angle=i*Math.PI/6
+    speck.className='spark'
+    speck.style.cssText='left:'+(box.left+box.width/2-r.left)+'px;top:'+(box.top+box.height/2-r.top)+'px;background:'+['#ffee88','#ffffff','#ffbd23'][i%3]
+    stage.appendChild(speck)
+    speck.animate([{transform:'translate(0px,0px) scale(0.2)',opacity:0},{opacity:1,offset:.2},{transform:'translate('+Math.cos(angle)*95+'px,'+(Math.sin(angle)*84-18)+'px) rotate(130deg) scale(1.1)',opacity:0}],{duration:820,easing:'ease-out'}).onfinish=()=>speck.remove()
+  }
+}
+function details(id){
+  const coords=(x,y,c)=>`<i class="scenery ${c}" style="--x:${x};--y:${y}"></i>`
+  if(id==='picnic3')return `<div class="rolling">${pic('apple')}</div>`
+  if(id==='night7')return `<div class="blanket">${pic('leaf')}</div>`
+  if(id==='night3'||id==='night6')return coords(id==='night3'?880:889,268,'lantern')
+  if(id==='night5')return coords(848,274,'lantern door-glow')
+  if(id==='rain5')return [[430,110],[668,47],[852,153],[350,254],[595,129]].map(([x,y],j)=>coords(x,y,'twinkle t'+j)).join('')
+  if(['rain1','rain2','rain3'].includes(id))return Array.from({length:22},(_,i)=>`<i class="drizzle" style="left:${(i*37+4)%100}%;animation-delay:-${i*.178}s;animation-duration:${1.1+(i%7)*.11}s"></i>`).join('')
+  if(id.startsWith('night'))return [[291,102],[564,42],[809,115],[235,258],[940,72],[453,201],[677,119]].map(([x,y],i)=>coords(x,y,'twinkle t'+i)).join('')
+  return ''
+}

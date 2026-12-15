@@ -1,0 +1,83 @@
+import {readFileSync,readdirSync,writeFileSync,copyFileSync,mkdirSync,existsSync,rmSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+import {createCanvas,loadImage} from '@napi-rs/canvas'
+import assert from 'node:assert/strict'
+import {books,scripts,word,blends} from '../src/books.mjs'
+const read=f=>readFileSync(f,'utf8')
+const toURI=(f,type)=>'data:'+type+';base64,'+readFileSync(f).toString('base64')
+const times=JSON.parse(read('assets/audio/timings.json'))
+const clips={}
+for(const [id,phrase] of Object.entries(scripts())){
+  const path='assets/audio/'+id
+  assert.equal(JSON.parse(read(path+'.json')).phrase,phrase,'Update the audio for '+id)
+  clips[id]=path+'.mp3'
+}
+for(const [w,pieces] of Object.entries(blends)){
+  assert.equal(pieces.join(''),w)
+  assert(clips[w],w)
+  for(const ph of pieces)clips['sound-'+ph]='assets/sounds/'+ph+'.mp3'
+}
+const imageDir='assets/art/'
+const images=Object.fromEntries(readdirSync(imageDir).filter(f=>f.endsWith('.webp')).map(f=>[f.slice(0,-5),imageDir+f]))
+mkdirSync('work/thumbs',{recursive:true})
+for(const b of books){
+  for(const w of [...b.words,...b.question.slice(1)])assert(images[w]&&clips[w],w)
+  for(const w of b.sounds)assert(blends[w],w)
+  for(const [i,[line,key,prompt]] of b.pages.entries()){
+    const id=b.id+i
+    assert(images[id]&&images['small-'+id]&&prompt&&clips[key],id)
+    const tokens=line.split(' ').map(word)
+    assert(tokens.includes(key),id+' key')
+    assert.equal(times[id].length,tokens.length)
+    for(const [j,t] of tokens.entries()){
+      assert(clips[t],t)
+      assert(times[id][j][1]>times[id][j][0]&&(!j||times[id][j][0]>times[id][j-1][0]),'Order for '+id)
+    }
+    const c=createCanvas(182,150)
+    c.getContext('2d').drawImage(await loadImage(images['small-'+id]),0,0,182,150)
+    const thumb='work/thumbs/'+id+'.webp'
+    writeFileSync(thumb,c.toBuffer('image/webp',74))
+    images['thumb-'+id]=thumb
+  }
+}
+const app=['books.mjs','icons.js','activities.js','app.js'].map(f=>read('src/'+f).replace(/^export /gm,'')).join('\n')
+const fontLicense=['OFL.txt','Fredoka-OFL.txt'].map(f=>read('assets/fonts/'+f)).join('\n')
+const manifest={
+  id:'./',start_url:'./',scope:'./',name:'Pip & Pals',short_name:'Pip & Pals',lang:'en',
+  description:'Listen to Pip’s stories, explore picture words and play sound games.',
+  display:'standalone',theme_color:'#fff9e9',background_color:'#fff9e9',
+  icons:[192,512].map(n=>({src:'icon-'+n+'.png',sizes:n+'x'+n,type:'image/png'}))
+}
+if(existsSync('dist'))rmSync('dist',{recursive:true})
+for(const dir of ['art','audio','fonts'])mkdirSync('dist/'+dir,{recursive:true})
+for(const n of [192,512])copyFileSync('assets/icon-'+n+'.png','dist/icon-'+n+'.png')
+writeFileSync('dist/manifest.webmanifest',JSON.stringify(manifest))
+writeFileSync('dist/.nojekyll','')
+const resources=new Set(['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'])
+function asset(offline,path,type,out){
+  assert(existsSync(path),path)
+  if(offline)return toURI(path,type)
+  copyFileSync(path,'dist/'+out)
+  resources.add(out)
+  return out
+}
+for(const offline of [true,false]){
+  const art=Object.fromEntries(Object.entries(images).map(([k,p])=>[k,asset(offline,p,'image/webp','art/'+k+'.webp')]))
+  const audio=Object.fromEntries(Object.entries(clips).map(([k,p])=>[k,asset(offline,p,'audio/mpeg','audio/'+k+'.mp3')]))
+  const font=name=>asset(offline,'assets/fonts/'+name+'.woff2','font/woff2','fonts/'+name+'.woff2')
+  const css=read('src/style.css').replace('__FONT__',font('andika')).replace('__TITLE__',font('fredoka')).replace('__GRAIN__',art.grain).replace('__LEFT__',art.left).replace('__RIGHT__',art.right)
+  const payload='const {audio,art,times}='+JSON.stringify({audio,art,times})+';'
+  new Function(payload+'\n'+app)
+  const html=read('src/frame.html').replace('__CSS__',()=>css).replace('__ICON__',art.logo).replace('__APP__',()=>app).replace('__DATA__',()=>payload)
+   .replace('__MANIFEST__',offline?'':'<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">')
+   .replace('__SW__',offline?'':"if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js').catch(()=>{});")
+   +'\n<!-- Font licenses\n'+fontLicense+'\n-->'
+  assert(!/\p{Script=Han}/u.test(html),'English only')
+  writeFileSync(offline?'index.html':'dist/index.html',html)
+  console.log(offline?'Offline':'Web',Math.round(Buffer.byteLength(html)/1024)+' KiB')
+}
+const hash=createHash('sha256').update(read('src/sw.js'))
+for(const f of resources)if(f!=='./')hash.update(f).update(readFileSync('dist/'+f))
+const rev=hash.digest('hex').slice(0,12)
+writeFileSync('dist/sw.js',read('src/sw.js').replace('__VERSION__',rev).replace('__FILES__',JSON.stringify([...resources])))
+console.log(clips&&Object.keys(clips).length,'audio files,',Object.keys(images).length,'images. Build',rev)

@@ -1,0 +1,624 @@
+// No network or permissions are required. Progress is local to this browser.
+const $=s=>document.querySelector(s)
+const $$=s=>[...document.querySelectorAll(s)]
+const main=$('main'),panel=$('dialog'),header=$('header')
+const defaults={episode:0,pages:books.map(()=>0),auto:true,speed:1,questions:true,spots:true,awards:[],read:[],review:[],rounds:books.map(()=>0),motion:true}
+const storeKey='pip-pals-reader-2'
+let saved={}
+try{saved=JSON.parse(localStorage.getItem(storeKey))||{}}catch{}
+const prefs={...defaults,...saved}
+if(!books[prefs.episode])prefs.episode=0
+for(const k of ['awards','read','review','pages','rounds'])if(!Array.isArray(prefs[k]))prefs[k]=defaults[k]
+prefs.pages=books.map((b,i)=>b.pages[prefs.pages[i]]?Number(prefs.pages[i]):0)
+prefs.rounds=books.map((b,i)=>Number(prefs.rounds[i])||0)
+if(![.7,.85,1,1.2].includes(prefs.speed))prefs.speed=1
+
+
+const save=()=>{try{localStorage.setItem(storeKey,JSON.stringify(prefs))}catch{}}
+let mode='story', episode=prefs.episode, page=prefs.pages[episode], quiz=null, cardList=false
+let modal='', full=false, toastTimer
+const book=()=>books[episode]
+const current=()=>book().pages[page]
+const last=()=>page===book().pages.length-1
+const labels={story:'Stories',cards:'Words',game:'Games'}
+const pretty=w=>w==='pip'?'Pip':w
+const maxStars=8
+let phonicsWord='',collected=new Set()
+function toast(message){
+  clearTimeout(toastTimer)
+  $('#toast').textContent=message
+  $('#toast').classList.add('show')
+  toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2500)
+}
+// Audio and all follow-up tasks share a session. A new tap retires the old one.
+const player=new Audio()
+player.preload='auto'
+let sequence=0,active='',paused=false,delay=0,frame=0,highlight=null
+function clearHighlight(){
+  highlight?.classList.remove('lit')
+  highlight=null
+}
+function stop(){
+  clearCarry()
+  sweep=null
+  $('.stage')?.classList.remove('waiting')
+  sequence++
+  player.onended=player.onerror=null
+  player.pause()
+  clearTimeout(delay);cancelAnimationFrame(frame)
+  clearHighlight()
+  active='';paused=false;cardList=false
+  $$('.playing-sound').forEach(n=>n.classList.remove('playing-sound'))
+  $$('.talking,.picked').forEach(el=>el.classList.remove('talking','picked'))
+  $('.bubble')?.remove()
+  syncPlayer()
+}
+function later(fn,ms){
+  clearTimeout(delay)
+  const token=sequence
+  delay=setTimeout(()=>{if(token===sequence)fn()},ms)
+}
+function syncPlayer(){
+  const b=$('[data-act="play"]')
+  if(b){
+    const running=active==='read'&&!paused
+    b.innerHTML=icon(running?'pause':'play',36)
+    b.setAttribute('aria-label',running?'Pause':paused?'Resume':'Play story')
+  }
+  const all=$('[data-act="all"]')
+  if(all)all.innerHTML=cardList?icon('pause',17)+'Pause':icon('play',17)+'Play all'
+}
+function play(id,done,track=false){
+  const token=sequence
+  let complete=false
+  function finish(failed=false){
+    if(token!==sequence||complete)return
+    complete=true
+    cancelAnimationFrame(frame)
+    clearHighlight()
+    if(failed){toast('Tap the speaker to try again.');stop();return}
+    done?.()
+  }
+  player.onended=player.onerror=null
+  player.src=audio[id]
+  player.playbackRate=id.startsWith('sound-')?1:prefs.speed
+  player.onended=()=>finish()
+  player.onerror=()=>finish(true)
+  player.play().catch(()=>{if(!paused)finish(true)})
+  if(track){
+    const words=$$('.token')
+    const tick=()=>{
+      if(token!==sequence||complete)return
+      const now=player.currentTime*1000
+      const idx=times[id].findIndex(([s,e],i)=>now>=s-70 && now<Math.min(e+80,(times[id][i+1]?.[0]??Infinity)-70))
+      if(highlight!==words[idx]){
+        clearHighlight()
+        highlight=words[idx]
+        highlight?.classList.add('lit')
+      }
+      frame=requestAnimationFrame(tick)
+    }
+    tick()
+  }
+}
+function say(id,el){
+  stop()
+  active='single'
+  el?.classList.add('talking')
+  play(id,()=>later(stop,240))
+}
+function read(one=false){
+  stop();active='read';syncPlayer()
+  const id=book().id+page
+  $('.voice')?.classList.add('talking')
+  play(id,()=>{
+    if(!prefs.read.includes(id)){prefs.read.push(id);save()}
+    $('.voice')?.classList.remove('talking')
+    if(one){stop();return}
+    if(!prefs.auto){stop();if(prefs.questions)later(invite,520);return}
+    later(()=>{
+      stop()
+      if(last())openPanel('end')
+      else turn(page+1)
+    },episode===2?2600:2100)
+  },true)
+}
+function togglePlay(){
+  if(active!=='read')return read()
+  if(paused){
+    paused=false
+    const token=sequence
+    player.play().catch(()=>{if(sequence===token)stop()})
+  }else if(player.ended){stop();return}
+  else{player.pause();paused=true}
+  syncPlayer()
+}
+function point(el,id){
+  stop();active='touch'
+  let w=word(id)
+  el.classList.add('picked')
+  const stage=$('.stage')
+  const a=el.getBoundingClientRect(),b=stage.getBoundingClientRect()
+  const tag=document.createElement('span')
+  tag.className='bubble'
+  const idNow=book().id+page
+  if(el.matches('[data-id=one],[data-id=two],[data-id=three]')){
+    if(!collected.has(el)){
+      collected.add(el)
+      el.dataset.total=String(collected.size)
+      el.classList.add('counted')
+      el.setAttribute('aria-label','Counted '+collected.size)
+    }
+    w=['one','two','three'][Number(el.dataset.total)-1]
+    if(collected.size===3){
+      $('.stage').classList.add('all-found')
+      burst(el)
+    }
+  }
+  if(idNow==='picnic3'&&w==='apple'){
+    $('.stage').classList.add('caught')
+    w='stop';burst(el)
+  }
+  if(idNow==='night7'&&w==='pip')$('.stage').classList.toggle('asleep')
+  if(idNow==='night3'&&w==='bug')$('.stage').classList.toggle('glowing')
+  if(idNow==='rain2'&&w==='leaf')$('.stage').classList.add('shelter')
+  if(idNow==='rain5'&&w==='rainbow')burst(el)
+  if(idNow==='night5'&&w==='door')$('.stage').classList.add('welcome')
+  tag.innerHTML=`<b lang="en">${pretty(w)}</b>`
+
+
+  tag.style.left=Math.max(70,Math.min(b.width-70,a.left+a.width/2-b.left))+'px'
+  const up=a.top-b.top
+  tag.style.top=(up>=74?up-8:Math.max(65,a.bottom-b.top+12))+'px'
+  tag.classList.toggle('below',up<74)
+  stage.append(tag)
+  play(w,()=>{if(idNow==='rain2'&&w==='leaf')later(()=>turn(3),550);else later(stop,1100)})
+}
+// Each region is placed on the original 1200 x 520 artwork. Hide only its hint dot when requested.
+const regions={
+  night0:[['moon',356,114,178,164,78,72],['sun',858,194,166,111],['pip',518,319,213,199,27,70]],
+  night1:[['moon',728,97,139,130],['pip',370,278,300,216,28,73],['path',815,373,268,106,52,50]],
+  night2:[['star',760,230,174,148,76,52],['grass',787,356,214,104],['pip',342,294,319,258,30,72]],
+  night3:[['bug',801,233,327,260,70,68],['pip',292,260,366,240,34,67]],
+  night4:[['one',445,128,131,126,28,64],['two',647,221,155,143,29,65],['three',848,330,158,145,29,62],['pip',392,349,210,153],['moon',933,96,135,135]],
+  night5:[['door',842,308,125,135,69,68],['home',833,177,279,146],['bug',521,389,143,96,68,38],['pip',354,316,202,169]],
+  night6:[['bug',852,245,179,156,72,65],['home',491,148,384,181],['pip',501,341,193,161,28,70]],
+  night7:[['pip',483,246,184,175,23,74],['leaf',720,403,532,119],['bug',781,206,79,102,19,25],['moon',862,155,106,110]],
+
+  picnic0:[['basket',966,368,118,122],['apple',764,270,284,288,73,44],['pip',402,255,319,271,30,75],['ladybug',551,446,66,60],['leaf',311,446,300,75],['flower',85,296,88,92]],
+  picnic1:[['pear',753,276,219,272,81,58],['pip',390,270,300,258,27,70],['basket',958,360,129,150],['ladybug',551,446,66,60]],
+  picnic2:[['one',735,209,162,138,42,62],['two',666,339,143,143,55,57],['three',825,325,159,154,56,53],['pip',357,248,324,272,31,76],['basket',961,351,144,143],['ladybug',551,446,66,60]],
+  picnic3:[['apple',780,299,223,235,68,74],['pip',380,190,245,226,26,68]],
+  picnic4:[['rabbit',812,222,162,344,81,71],['apple',605,315,213,202,69,58],['pip',332,265,229,198]],
+  picnic5:[['rabbit',823,210,173,345,78,68],['picnic',602,297,179,165,60,64],['pip',381,280,219,202],['pear',498,397,78,83],['apple',697,403,90,82],['blueberries',593,407,83,74]],
+  rain0:[['bee',703,166,234,193,33,61],['flower',734,365,216,184,65,56],['pip',391,318,211,161]],
+  rain1:[['rain',645,120,204,154,47,70],['bee',729,272,206,138,76,64],['pip',394,251,341,238],['flower',886,370,129,137]],
+  rain2:[['leaf',753,219,337,229,74,32],['pip',388,280,266,211,30,76],['rain',537,118,119,117]],
+  rain3:[['leaf',608,138,500,182,48,48],['bee',716,352,152,127,66,58],['pip',443,328,194,166]],
+  rain4:[['sun',704,142,213,194,37,76],['bee',751,314,184,143],['pip',393,296,237,167],['leaf',520,437,197,74]],
+  rain5:[['rainbow',601,133,449,189,44,35],['bee',755,307,179,147,74,62],['pip',423,328,228,179]]
+}
+function spot([key,x,y,w,h,u,v]){
+  return `<button data-act="point" data-id="${key}" class="spot" style="--x:${x};--y:${y};--w:${w};--h:${h}" aria-label="Hear ${pretty(key)}">${u&&prefs.spots?`<i style="left:${u}%;top:${v}%"></i>`:''}</button>`
+}
+function topBar(){
+  header.innerHTML=`
+    <button class="logo" data-act="shelf" aria-label="Choose a story">${pic('logo')}<span>Pip <em>&amp;</em> Pals</span></button>
+    <nav>${Object.entries(labels).map(([id,text])=>`<button data-act="go" data-id="${id}" aria-current="${id===mode?'page':'false'}">${icon(id,25)}${text}</button>`).join('')}</nav>
+    <div class="tools">
+      <button data-act="stars" class="stars" aria-label="My stars. ${prefs.awards.length} collected">${pic('star')}<b>${prefs.awards.length}</b></button>
+      <button data-act="settings" aria-label="Reading settings" class="circle settings">${icon('settings',24)}</button>
+    </div>`
+}
+function episodeButton(){
+  return `<button class="episode" data-act="shelf" aria-label="Choose a story. Now reading ${book().title}">${icon('bookmark',21)}<b>${book().title}</b>${icon('down',17)}</button>`
+}
+function toggle(id,text){
+  return `<button class="switch" role="switch" aria-checked="${prefs[id]}" data-act="toggle" data-id="${id}">${text}<i></i></button>`
+}
+function progress(){
+  return `<div class="progress"><div class="dots">${book().pages.map((p,i)=>`<button data-act="page" data-id="${i}" class="${i<page?'past':i===page?'here':''}" aria-label="Page ${i+1}" aria-current="${page===i?'step':'false'}">${i===page?pic('logo'):'<i></i>'}</button>`).join('')}</div><b>${page+1}<span> / ${book().pages.length}</span></b></div>`
+}
+function story(){
+  const id=book().id+page,[en,key,prompt]=current()
+  collected=new Set()
+  const spots=[...regions[id]]
+  if(episode===0||(episode===1&&page===0))spots.push(['sun',961,98,140,143])
+  const words=en.split(' ').map((token,i)=>{
+    const w=word(token)
+    const cls=w===key?'focus '+key:['red','yellow'].includes(w)?w:''
+    return `<button data-act="word" data-id="${w}" class="token ${cls}">${token}</button>`
+  }).join(' ')
+  main.innerHTML=`<section class="reader" aria-label="${book().title}">
+    <div class="book">
+      <div class="stage" data-page="${id}">
+        <div class="scene"><picture><source media="(max-width:650px) and (orientation:portrait)" srcset="${art['small-'+id]}">${pic(id,en,'drawing')}</picture>${details(id)}${spots.map(spot).join('')}</div>
+        ${episodeButton()}
+        <button data-act="full" class="circle expand" aria-label="${full?'Exit full screen':'Full screen'}">${icon(full?'shrink':'full',23)}</button>
+        <svg class="edge" viewBox="0 0 1200 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12Q75 1 151 13T301 13 451 13 601 13 751 13 901 13 1051 13 1201 13V25H0Z" fill="#fffefa"/></svg>
+      </div>
+      <div class="caption">
+        <button data-act="voice" class="voice circle" aria-label="Hear this page again">${icon('speaker',26)}</button>
+        <div class="lines"><div class="sentence" lang="en">${words}</div>
+          <button class="wonder" data-act="wonder" aria-label="Ask a story question">${icon('speaker',17)}<span>${prompt}</span></button>
+        </div>
+        <button data-act="wonder" class="circle trans" title="Your turn" aria-label="Your turn. Hear a question">${icon('wonder',27)}</button>
+
+      </div>
+    </div>
+    <div class="controls">
+      ${progress()}
+      <div class="transport">
+        <button data-act="prev" class="circle skip" aria-label="Previous page" ${page===0?'disabled':''}>${icon('prev',28)}</button>
+        <button data-act="play" class="circle primary" aria-label="Play story">${icon('play',36)}</button>
+        ${last()?`<button data-act="finish" class="circle skip start-game" aria-label="Finish the story">${icon('game',32)}<span>Play</span></button>`:`<button data-act="next" class="circle skip" aria-label="Next page">${icon('next',28)}</button>`}
+      </div>
+      <div class="options"><button data-act="speed" class="rate" aria-label="Reading speed">${prefs.speed.toFixed(prefs.speed===0.85?2:1)}× ${icon('down',16)}</button>${toggle('auto','Auto-turn')}</div>
+    </div>
+  </section>`
+}
+function turn(i,listen=true){
+  if(i<0||i>=book().pages.length)return
+  stop()
+  page=i;prefs.pages[episode]=i;save()
+  story()
+  if(listen)read()
+}
+function render(){
+  document.title='Pip & Pals · '+book().title
+  document.body.dataset.mode=mode
+  document.body.dataset.theme=book().theme
+  topBar()
+  document.body.classList.toggle('still',!prefs.motion)
+  if(mode==='story')story()
+  if(mode==='cards')cards()
+  if(mode==='game')game()
+}
+function go(next){
+  stop()
+  mode=next
+  if(mode!=='story'&&full)exitFull()
+  if(mode==='game')newRound()
+  render()
+  if(mode==='game')ask()
+  window.scrollTo(0,0)
+}
+function cards(){
+  main.innerHTML=`<section class="collection"><div class="collection-head">${episodeButton()}<button data-act="all" class="pill green">${icon('play',17)}Play all</button></div>
+    <div class="cards">${book().words.map(key=>`<button class="flash" data-act="card" data-id="${key}">
+      ${pic(key)}<div lang="en">${key}</div><i>${icon('speaker',19)}</i>
+    </button>`).join('')}</div>
+    <div class="word-lab">${soundLinks()}</div>
+    <div class="actions"><button class="pill" data-act="go" data-id="story">${icon('story',22)}Story</button><button class="pill green" data-act="go" data-id="game">Play ${icon('next',17)}</button></div>
+  </section>`
+}
+function allCards(){
+  if(cardList)return stop()
+  stop();cardList=true;syncPlayer()
+  const tiles=$$('.flash')
+  function next(){
+    if(!tiles.length)return stop()
+    const tile=tiles.shift();tile.classList.add('talking')
+    if(tile.getBoundingClientRect().bottom>innerHeight)tile.scrollIntoView({block:'nearest',behavior:'smooth'})
+    play(tile.dataset.id,()=>later(()=>{tile.classList.remove('talking');next()},670))
+  }
+  next()
+}
+
+
+// Listen for meaning first, then connect the sound to print, then recall an event.
+function shuffled(items){
+  const copy=items.slice()
+  for(let i=copy.length-1;i>0;i--){
+    let j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]]
+  }
+  return copy
+}
+function newRound(){
+  const {targets,question,id}=book()
+  const questions=['listen','print'].flatMap(type=>shuffled(targets).map(key=>({
+    type,key,choices:shuffled(targets),clip:type==='listen'?(episode===0?'pack-':'find-')+key:key
+  })))
+  const sound=book().sounds[prefs.rounds[episode]%book().sounds.length]
+  questions.push({type:'phonics',key:sound,choices:shuffled(book().sounds),clip:'soundtask'})
+  questions.push({type:'recall',key:question[1],choices:shuffled(question.slice(1)),clip:id+'-question'})
+  quiz={questions,index:0,wrong:[],solved:false,practice:[]}
+}
+const task=()=>quiz.questions[quiz.index]
+function game(){
+  const {questions,index,wrong,solved}=quiz
+  if(index===questions.length)return result()
+  const {type,key,choices}=task(), print=type==='print', recall=type==='recall'
+  const packing=episode===0&&type==='listen'
+  const sounds=type==='phonics'
+  const prompt=packing?'Pack the picnic':recall?book().question[0]:print?'Find the word':sounds?'Blend the sounds':'Listen and find'
+  main.innerHTML=`<section class="playground">
+    <div class="collection-head">${episodeButton()}<div class="quiz-progress">${questions.map((q,i)=>`<span class="${i===index?'current':''}">${i<index||i===index&&solved?pic('star'):''}</span>`).join('')}<b>${index+1} / ${questions.length}</b></div></div>
+    <div class="task ${packing?'packing':''}">
+      <div class="question">
+        <button class="listen-again circle" data-act="ask" aria-label="Listen again">${icon('speaker',32)}</button>
+        <div><h1 ${recall?'lang="en"':''}>${prompt}</h1></div>
+      </div>
+      ${packing?packTarget():sounds?'<div class="sound-game">'+blends[key].map((x,i)=>'<span data-piece="'+i+'"></span>').join('')+'</div>':''}
+      ${print?`<button data-act="ask" class="clue" aria-label="Hear the word">${pic(key)}</button>`:''}
+      <div class="choices ${print||sounds?'print':''}">
+        ${choices.map(w=>`<button data-act="answer" data-id="${w}" class="choice ${wrong.includes(w)?'wrong':''} ${solved&&w===key?'right':''}" ${solved||wrong.includes(w)?'disabled':''} aria-label="${pretty(w)}">
+          ${print||sounds?`<span lang="en">${w}</span>`:pic(w)}
+          ${solved&&w===key?`<i>${icon('check')}</i>`:''}
+        </button>`).join('')}
+      </div>
+      <div class="feedback" role="status">${solved?`${pic('star')}<strong lang="en">${pretty(key)}</strong> <button class="pill green" data-act="advance">${index===questions.length-1?'Finish':'Next'}${icon('next',16)}</button>`:wrong.length?`<span>Try again</span>${wrong.length>1?' '+key:''}`:packing?'<span>Tap a fruit or drag it into the basket.</span>':'<span>Tap the speaker to listen again.</span>'}</div>
+    </div>
+  </section>`
+}
+function ask(){
+  if(!task()||quiz.solved)return
+  stop()
+  const b=$('.listen-again')
+  b.classList.add('talking')
+  const done=()=>b.classList.remove('talking')
+  if(task().type==='phonics')play('soundtask',()=>blend(task().key,done,false))
+  else play(task().clip,done)
+}
+function record(){
+  const {key,type}=task()
+  const id=book().id+'-'+type+'-'+key
+  const star=type==='phonics'?book().id+'-phonics':id
+  if(!prefs.awards.includes(star))prefs.awards.push(star)
+  if(!quiz.wrong.length)prefs.review=prefs.review.filter(x=>x!==id)
+  if(quiz.index===quiz.questions.length-1)prefs.rounds[episode]++
+  save()
+}
+function answer(choice){
+  if(!task()||quiz.solved||quiz.wrong.includes(choice))return
+  stop()
+  const {key,type}=task()
+  if(choice!==key){
+    quiz.wrong.push(choice)
+    const id=book().id+'-'+type+'-'+key
+    if(!prefs.review.includes(id))prefs.review.push(id)
+    save()
+    if(!quiz.practice.includes(key))quiz.practice.push(key)
+    game()
+    play('retry',()=>later(ask,260))
+    return
+  }
+  quiz.solved=true;record();topBar();game()
+  play(word(key),()=>later(()=>play(['correct','good-1','good-2','good-3'][quiz.index%4],()=>later(advance,580)),200))
+}
+function advance(){
+  if(!quiz?.solved)return
+  stop()
+  quiz.index++;quiz.solved=false;quiz.wrong=[]
+  game()
+  if(task())ask()
+  else play('cheer')
+}
+function practiceList(words){
+  return `<div class="practice">${[...new Set(words)].map(w=>`<button lang="en" data-act="practice" data-id="${word(w)}">${art[word(w)]?pic(word(w)):''}${pretty(w)}${icon('speaker',15)}</button>`).join('')}</div>`
+}
+function result(){
+  main.innerHTML=`<section class="result">
+    <div class="prize">${pic('star')}${pic(book().stamp)}${pic('star')}</div>
+    <h1>You did it!</h1>
+    <div class="trophies">${quiz.questions.map(()=>pic('star')).join('')}</div>
+    <p>${quiz.practice.length?'Let’s hear these again.':'Can you teach someone these words?'}</p>
+    ${practiceList(quiz.practice.length?quiz.practice:book().targets)}
+    <div class="actions"><button class="pill" data-act="go" data-id="game">${icon('repeat',18)}Play again</button>
+    <button class="pill green" data-act="another">${episode===books.length-1?'First story':'Next story'}${icon('next',18)}</button></div>
+  </section>`
+}
+function closePanel(){
+  if(!panel.open)return
+  stop();panel.close();modal=''
+  if(mode==='game'&&task()&&!quiz.solved)ask()
+}
+function openPanel(name){
+  stop()
+  modal=name
+  const settings=name==='settings', rates=[.7,.85,1,1.2]
+  const headline={shelf:'Pick a story',settings:'Reading settings',stars:'My star garden',speed:'Reading speed',end:'The end',blend:'Sound it out'}[name]
+  let body=''
+  if(name==='shelf'){
+    body=books.map((b,i)=>`<div class="shelf-item ${i===episode?'chosen':''}">
+      <button class="cover" data-act="choose" data-id="${i}">
+        ${pic('small-'+b.id+(i===2?3:0))}<span><small>Book ${i+1}</small><b>${b.title}</b><em>${b.pages.length} pages · ${b.words.length} picture words</em></span>${icon('next',20)}
+      </button>
+      <div class="leaves">${b.pages.map((p,j)=>`<button aria-label="${b.title}, page ${j+1}" data-act="jump" data-id="${i}-${j}" class="${i===episode&&j===page?'chosen-page':''}">${pic('thumb-'+b.id+j)}<b>${j+1}</b></button>`).join('')}</div>
+    </div>`).join('')
+  }else if(name==='speed'||settings){
+    body=`${settings?'<h3>Reading speed</h3>':''}<div class="rates">${rates.map(s=>`<button aria-pressed="${s===prefs.speed}" data-act="setrate" data-id="${s}">${s}×</button>`).join('')}</div>`
+    if(settings)body+=`<div class="setting-list">${toggle('auto','Turn pages automatically')}${toggle('questions','Ask when I turn pages')}${toggle('spots','Show picture clues')}${toggle('motion','Gentle animation')}</div>
+      <p class="note">Turn off automatic pages to read together. Tap a picture or word to hear it. The question mark gives you a turn to talk.</p>
+      <p class="note">No microphone or account needed. Progress stays in this browser.</p>`
+  }else if(name==='stars'){
+    body=`<div class="bank">${pic('star')}<b>${prefs.awards.length}</b><small> / ${books.length*maxStars}</small></div>`+books.map((b,i)=>{
+      const count=prefs.awards.filter(id=>id.startsWith(b.id+'-')).length
+      const heard=b.pages.filter((p,j)=>prefs.read.includes(b.id+j)).length
+      const review=prefs.review.filter(x=>x.startsWith(b.id+'-')).map(x=>x.split('-').pop())
+      return `<section class="report"><h3>${b.title} <span>${count} / ${maxStars} ★</span></h3>
+        <p>${heard} / ${b.pages.length} pages heard · ${prefs.rounds[i]} games finished</p>
+        ${review.length?'<p>Listen again</p>'+practiceList(review):''}</section>`
+    }).join('')+`<p class="note">Each challenge earns one star, even if you try again. A practice word leaves the list when you get that challenge right on the first try.</p>`
+  }else if(name==='blend'){
+    body=soundBoard()
+  }else{
+    body=`<div class="reading-end">${pic(book().stamp)}<button class="discussion" data-act="talk">${icon('speaker',22)}<b lang="en">${book().reminder}</b></button>
+      <p>${book().talk}</p><div class="actions"><button data-act="restart" class="pill">${icon('repeat',18)}Read again</button>
+      <button data-act="go" data-id="game" class="pill green">${icon('game',24)}Let’s play</button></div></div>`
+  }
+
+  panel.innerHTML=`<div class="dialog-head"><h2 id="panel-title">${headline}</h2><button autofocus class="circle close" data-act="close" aria-label="Close">${icon('close',21)}</button></div>${body}`
+  panel.className='panel-'+name
+  if(!panel.open)panel.showModal()
+  panel.scrollTop=0
+  if(name==='end')say(book().id+'-talk',$('.discussion'))
+}
+function selectBook(i,at=0,explicit=false){
+  stop()
+  if(panel.open){panel.close();modal=''}
+  episode=i;prefs.episode=i;page=at
+  if(mode==='story'||explicit)prefs.pages[i]=at
+  else page=prefs.pages[i]
+  save()
+  go(explicit?'story':mode)
+  if(mode==='story')read()
+}
+function setFull(on){
+  full=on;document.body.classList.toggle('full',on)
+  const b=$('[data-act="full"]')
+  if(b){b.innerHTML=icon(on?'shrink':'full',23);b.setAttribute('aria-label',on?'Exit full screen':'Full screen')}
+}
+function exitFull(){
+  setFull(false)
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})
+}
+document.addEventListener('fullscreenchange',()=>setFull(!!document.fullscreenElement))
+function preference(key){
+  prefs[key]=!prefs[key];save()
+  document.body.classList.toggle('still',!prefs.motion)
+  if(panel.open){
+    if(mode==='story')story()
+    if(mode==='cards')cards()
+    if(mode==='game')game()
+    openPanel(modal)
+  }else if(key==='auto'){
+    $('[data-id="auto"]').setAttribute('aria-checked',prefs.auto)
+    if(!prefs.auto&&active==='read'&&player.ended)stop()
+  }
+}
+
+// A child can either tap an item or drag it into Pip's basket.
+function packTarget(){
+  const picked=quiz.index+Number(quiz.solved)
+  const mask=quiz.questions.slice(0,picked).reduce((n,q)=>n|(1<<book().targets.indexOf(q.key)),0)
+  return `<div class="drop ${quiz.solved?'packed':''}">${pic('bag'+mask,'Picnic basket')}</div>`
+}
+let carry=null
+function clearCarry(){
+  if(!carry)return
+  carry.ghost?.remove()
+  carry.tile.classList.remove('lifting')
+  $('.drop')?.classList.remove('over')
+  carry=null
+}
+function overBasket(e){
+  const drop=$('.drop')
+  if(!drop)return false
+  const r=drop.getBoundingClientRect()
+  return e.clientX>=r.left-22 && e.clientX<=r.right+22 && e.clientY>=r.top-22 && e.clientY<=r.bottom+24
+}
+document.addEventListener('pointerdown',e=>{
+  const tile=e.target.closest('.packing .choice:not(:disabled)')
+  if(!tile||carry||!e.isPrimary||e.button!==0)return
+  carry={id:e.pointerId,x:e.clientX,y:e.clientY,tile}
+  tile.setPointerCapture(e.pointerId)
+})
+document.addEventListener('pointermove',e=>{
+  if(!carry||carry.id!==e.pointerId)return
+  if(!carry.ghost){
+    if(Math.hypot(e.clientX-carry.x,e.clientY-carry.y)<9)return
+    carry.ghost=carry.tile.querySelector('img').cloneNode()
+    carry.ghost.className='held'
+    carry.tile.classList.add('lifting')
+    document.body.appendChild(carry.ghost)
+  }
+  carry.ghost.style.left=e.clientX+'px'
+  carry.ghost.style.top=e.clientY+'px'
+  $('.drop')?.classList.toggle('over',overBasket(e))
+})
+document.addEventListener('pointerup',e=>{
+  if(!carry||carry.id!==e.pointerId)return
+  const id=carry.tile.dataset.id, moved=!!carry.ghost, hit=overBasket(e)
+  clearCarry()
+  if(moved){
+    suppress=true
+    if(hit)answer(id)
+  }
+})
+document.addEventListener('pointercancel',clearCarry)
+window.addEventListener('blur',clearCarry)
+
+
+let drag=null,suppress=false
+document.addEventListener('pointerdown',e=>{
+  suppress=false
+  if(e.target.closest('.scene'))drag=[e.clientX,e.clientY]
+})
+document.addEventListener('pointercancel',()=>drag=null)
+document.addEventListener('pointerup',e=>{
+  if(!drag)return
+  let dx=e.clientX-drag[0],dy=e.clientY-drag[1]
+  drag=null
+  if(Math.abs(dx)>55&&Math.abs(dx)>2*Math.abs(dy)&&mode==='story'){
+    suppress=true
+    if(dx<0&&last())openPanel('end')
+    else turn(page+(dx<0?1:-1))
+  }
+})
+document.addEventListener('click',e=>{
+  if(suppress&&e.detail){suppress=false;return}
+  if(e.target===panel){
+    const a=panel.getBoundingClientRect()
+    if(e.clientX<a.left||e.clientX>a.right||e.clientY<a.top||e.clientY>a.bottom)closePanel()
+  }
+  const b=e.target.closest('button')
+  if(!b||b.disabled)return
+  const {act,id}=b.dataset
+  switch(act){
+    case 'go':
+      if(panel.open){panel.close();modal=''}
+      if(mode===id&&id==='story')openPanel('shelf')
+      else if(mode===id&&id==='game'&&task())ask()
+      else go(id)
+      break
+    case 'prev':turn(page-1);break
+    case 'next':turn(page+1);break
+    case 'page':turn(+id);break
+    case 'play':togglePlay();break
+    case 'voice':read(true);break
+    case 'point':point(b,id);break
+    case 'word':case 'card':case 'practice':say(id,b);break
+    case 'talk':say(book().id+'-talk',b);break
+    case 'all':allCards();break
+    case 'wonder':invite();break
+    case 'sound':phonicsWord=id;openPanel('blend');say('blend');break
+    case 'piece':hearTile(+id);break
+    case 'whole':say(phonicsWord,b);break
+    case 'model':stop();blend(phonicsWord,stop,true);break
+    case 'nextsound':phonicsWord=book().sounds[(book().sounds.indexOf(phonicsWord)+1)%book().sounds.length];openPanel('blend');break
+
+    case 'full':
+      if(full)exitFull()
+      else{setFull(true);document.documentElement.requestFullscreen?.().catch(()=>{})}
+      break
+    case 'shelf':case 'speed':case 'stars':case 'settings':openPanel(act);break
+    case 'finish':openPanel('end');break
+    case 'toggle':preference(id);break
+    case 'close':closePanel();break
+    case 'setrate':
+      prefs.speed=+id;save()
+      if(mode==='story')story()
+      if(modal==='speed')closePanel()
+      else openPanel('settings')
+      break
+    case 'choose':selectBook(+id);break
+    case 'jump':selectBook(...id.split('-').map(Number),true);break
+    case 'restart':selectBook(episode,0,true);break
+    case 'another':selectBook((episode+1)%books.length,0,true);break
+    case 'answer':answer(id);break
+    case 'ask':ask();break
+    case 'advance':advance();break
+  }
+})
+panel.addEventListener('cancel',e=>{e.preventDefault();closePanel()})
+document.addEventListener('keydown',e=>{
+  if(panel.open||mode!=='story'||e.ctrlKey||e.metaKey||e.altKey)return
+  if(e.key==='Escape'&&full)exitFull()
+  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();togglePlay()}
+  if(e.key==='ArrowRight'){e.preventDefault();if(last())openPanel('end');else turn(page+1)}
+  if(e.key==='ArrowLeft'){e.preventDefault();turn(page-1)}
+})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+window.addEventListener('pagehide',stop)
+render()
