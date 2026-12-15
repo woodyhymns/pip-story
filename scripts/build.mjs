@@ -61,9 +61,10 @@ function asset(offline,path,type,out){
   resources.add(out)
   return out
 }
+const instant=new Set(["picnic0","apple","pip","one","red"])
 for(const offline of [true,false]){
   const art=Object.fromEntries(Object.entries(images).map(([k,p])=>[k,asset(offline,p,'image/webp','art/'+k+'.webp')]))
-  const audio=Object.fromEntries(Object.entries(clips).map(([k,p])=>[k,asset(offline,p,'audio/mpeg','audio/'+k+'.mp3')]))
+  const audio=Object.fromEntries(Object.entries(clips).map(([k,p])=>[k,asset(offline||instant.has(k)||k.startsWith('sound-'),p,'audio/mpeg','audio/'+k+'.mp3')]))
   const font=name=>asset(offline,'assets/fonts/'+name+'.woff2','font/woff2','fonts/'+name+'.woff2')
   const css=read('src/style.css').replace('__FONT__',font('andika')).replace('__TITLE__',font('fredoka')).replace('__GRAIN__',art.grain).replace('__LEFT__',art.left).replace('__RIGHT__',art.right)
   const payload='const {audio,art,times}='+JSON.stringify({audio,art,times})+';'
@@ -79,5 +80,26 @@ for(const offline of [true,false]){
 const hash=createHash('sha256').update(read('src/sw.js'))
 for(const f of resources)if(f!=='./')hash.update(f).update(readFileSync('dist/'+f))
 const rev=hash.digest('hex').slice(0,12)
-writeFileSync('dist/sw.js',read('src/sw.js').replace('__VERSION__',rev).replace('__FILES__',JSON.stringify([...resources])))
+// The installed site uses ordinary page, audio and image URLs. Transfer them in a
+// few static bundles so a cold start doesn't depend on hundreds of requests.
+mkdirSync('dist/bundles',{recursive:true})
+const groups=[]
+let bytes=0
+for(const f of resources){
+  if(f==='./')continue
+  const data=readFileSync('dist/'+f)
+  if(!groups.length||bytes+data.length>1024*1024){groups.push([]);bytes=0}
+  groups.at(-1).push([f,data.length])
+  bytes+=data.length
+}
+const bundles=groups.map((files,i)=>{
+  const body=Buffer.concat(files.map(([name])=>readFileSync('dist/'+name)))
+  const digest=createHash('sha256').update(body).digest('hex')
+  const path='bundles/'+digest.slice(0,20)+'.bin'
+  writeFileSync('dist/'+path,body)
+  return {path,digest,files}
+})
+writeFileSync('dist/sw.js',read('src/sw.js').replace('__VERSION__',rev).replace('__PACKS__',JSON.stringify(bundles)))
+console.log(bundles.length,'offline bundles for',resources.size,'resources')
+
 console.log(clips&&Object.keys(clips).length,'audio files,',Object.keys(images).length,'images. Build',rev)

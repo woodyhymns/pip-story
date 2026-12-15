@@ -431,6 +431,14 @@ function closePanel(){
   stop();panel.close();modal=''
   if(mode==='game'&&task()&&!quiz.solved)ask()
 }
+function offlineStatus(){
+  if(location.protocol==='file:')return 'Offline book · All stories included'
+  if(!('serviceWorker' in navigator))return 'Online reading'
+  return navigator.serviceWorker.controller?'All three stories are ready offline.':'Stay online while the books download.'
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if($('.stored'))$('.stored').textContent=offlineStatus()
+})
 function openPanel(name){
   stop()
   modal=name
@@ -448,7 +456,8 @@ function openPanel(name){
     body=`${settings?'<h3>Reading speed</h3>':''}<div class="rates">${rates.map(s=>`<button aria-pressed="${s===prefs.speed}" data-act="setrate" data-id="${s}">${s}×</button>`).join('')}</div>`
     if(settings)body+=`<div class="setting-list">${toggle('auto','Turn pages automatically')}${toggle('questions','Ask when I turn pages')}${toggle('spots','Show picture clues')}${toggle('motion','Gentle animation')}</div>
       <p class="note">Turn off automatic pages to read together. Tap a picture or word to hear it. The question mark gives you a turn to talk.</p>
-      <p class="note">No microphone or account needed. Progress stays in this browser.</p>`
+      <p class="note">No microphone or account needed. Progress stays in this browser.</p>
+      <p class="note stored" role="status">${offlineStatus()}</p>`
   }else if(name==='stars'){
     body=`<div class="bank">${pic('star')}<b>${prefs.awards.length}</b><small> / ${books.length*maxStars}</small></div>`+books.map((b,i)=>{
       const count=prefs.awards.filter(id=>id.startsWith(b.id+'-')).length

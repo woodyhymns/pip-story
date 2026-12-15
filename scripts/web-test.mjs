@@ -6,11 +6,16 @@ import {existsSync,readFileSync} from 'node:fs'
 import {extname,resolve,sep} from 'node:path'
 const types={'.html':'text/html; charset=utf-8','.js':'application/javascript','.png':'image/png','.webp':'image/webp','.mp3':'audio/mpeg','.woff2':'font/woff2','.webmanifest':'application/manifest+json'}
 const prefix='/pip-story/'
+let partial=''
+let recovered=false
 const server=createServer((req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname
   const file=resolve('dist',path.slice(prefix.length)||'index.html')
   if(!path.startsWith(prefix)||!file.startsWith(resolve('dist')+sep)||!existsSync(file)){res.writeHead(404);return res.end()}
   res.setHeader('Content-Type',types[extname(file)]||'application/octet-stream')
+  // A truncated bundle must be rejected and retried before activation.
+  if(!partial&&file.endsWith('.bin')){partial=file;res.end(readFileSync(file).subarray(0,40));return}
+  if(file===partial)recovered=true
   res.end(readFileSync(file))
 })
 const remote=process.argv[2]
@@ -48,6 +53,10 @@ try{
   await page.locator('.choice[data-id="'+await page.evaluate(()=>task().key)+'"]').tap()
   await page.waitForSelector('.choice.right')
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:remote?180000:30000})
+  if(!remote)assert(recovered,'A partial download must retry')
+  await page.locator('.settings').tap()
+  assert.match(await page.locator('.stored').innerText(),/ready offline/)
+  await page.locator('.close').tap()
   await page.context().setOffline(true)
   await page.reload()
   await page.waitForFunction(()=>document.querySelector('.drawing')?.naturalWidth>0)

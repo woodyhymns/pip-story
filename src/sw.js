@@ -1,19 +1,45 @@
 // The app may share a GitHub Pages origin with other projects. Keep the cache in our scope.
 const prefix='pip-pals-'+self.registration.scope+'-'
 const cacheName=prefix+'__VERSION__'
-const files=__FILES__
-const urls=new Set(files.map(path=>new URL(path,self.registration.scope).href))
-async function prime(){
-  const cache=await caches.open(cacheName)
-  const list=[...urls]
-  for(let i=0;i<list.length;i+=6){
-    await Promise.all(list.slice(i,i+6).map(async url=>{
-      const res=await fetch(url,{cache:'reload'})
-      if(res.status!==200)throw Error('Not ready: '+url)
-      await cache.put(url,res)
-    }))
+const packs=__PACKS__
+const root=self.registration.scope
+const urls=new Set(packs.flatMap(p=>p.files.map(([path])=>new URL(path,root).href)))
+const types={webp:'image/webp',mp3:'audio/mpeg',woff2:'font/woff2',png:'image/png',webmanifest:'application/manifest+json',html:'text/html; charset=utf-8'}
+async function getPack(pack){
+  for(let i=0;i<3;i++){
+    const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),60000)
+    try{
+      const response=await fetch(new URL(pack.path,root),{signal:abort.signal,cache:i?'reload':'default',priority:'low'})
+      if(response.status!==200)throw Error('Bundle unavailable')
+      const body=await response.arrayBuffer()
+      const sha=await crypto.subtle.digest('SHA-256',body)
+      const actual=Array.from(new Uint8Array(sha),b=>b.toString(16).padStart(2,'0')).join('')
+      if(actual!==pack.digest)throw Error('Incomplete bundle')
+      return body
+    }catch(error){
+      if(i===2)throw error
+      await new Promise(resolve=>setTimeout(resolve,800*(i+1)))
+    }finally{clearTimeout(timeout)}
   }
 }
+async function prime(){
+  const cache=await caches.open(cacheName)
+  let next=0
+  async function worker(){
+    while(next<packs.length){
+      const pack=packs[next++]
+      const body=await getPack(pack)
+      let offset=0
+      for(const [path,size] of pack.files){
+        const type=types[path.split('.').pop()]
+        await cache.put(new URL(path,root).href,new Response(body.slice(offset,offset+size),{headers:{'Content-Type':type,'Content-Length':String(size)}}))
+        offset+=size
+      }
+    }
+  }
+  await Promise.all([worker(),worker(),worker()])
+}
+
 self.addEventListener('install',evt=>evt.waitUntil(prime()))
 self.addEventListener('activate',evt=>evt.waitUntil((async()=>{
   for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==cacheName)await caches.delete(key)
@@ -38,5 +64,6 @@ async function getFile(request,url){
 self.addEventListener('fetch',evt=>{
   const url=new URL(evt.request.url)
   url.search=''
+  if(url.href===root)url.pathname+='index.html'
   if(evt.request.method==='GET'&&urls.has(url.href))evt.respondWith(getFile(evt.request,url.href))
 })
