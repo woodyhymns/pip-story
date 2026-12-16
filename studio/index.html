@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Five ways into a story · Pip &amp; Pals</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:Fredoka;src:url(../fonts/fredoka.woff2) format("woff2");font-weight:400 700}
+*{box-sizing:border-box}
+body{margin:0;color:#36463a;background:#fff9e9;font:600 17px/1.25 Fredoka,system-ui,sans-serif}
+button,a{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button{padding:0;touch-action:manipulation}
+button[hidden]{display:none!important}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #449cfe;outline-offset:3px}
+img{display:block;user-select:none;pointer-events:none}
+main{width:min(1160px,90vw);margin:0 auto;padding:24px 0 42px}
+header,.lab-menu{display:flex;align-items:center;justify-content:space-between;gap:15px}
+header h1{margin:0;color:#34542f;font-size:clamp(29px,3.3vw,44px);letter-spacing:-.6px}
+header a{display:flex;white-space:nowrap;align-items:center;gap:6px;font-size:17px;color:#466a34}
+header a img{width:37px}
+.lab-menu{margin:19px 0;display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.lab-menu button{display:flex;align-items:center;gap:9px;justify-content:center;background:#f1e7ce;color:#655633;border-radius:18px;padding:11px 2px;line-height:1.1;min-height:46px}
+.lab-menu b{border-radius:50%;display:grid;place-items:center;flex:none;width:24px;height:24px;background:#fff9;text-align:center;font-size:15px}
+.lab-menu button[aria-pressed=true]{background:#3a6342;color:#fff;box-shadow:0 3px 0 #23432a}
+.lab-menu button[aria-pressed=true] b{color:#34542f;background:#fff7d4}
+.lab-menu button:not([aria-pressed=true]):hover{background:#ebdbb6}
+.lab-play{position:relative;width:100%;height:clamp(460px,70svh,705px)}
+details{max-width:800px;margin:18px auto;color:#71613f}
+details summary{text-align:center;cursor:pointer}
+details ol{display:grid;grid-template-columns:1fr 1fr;gap:9px;font:500 15px/1.45 system-ui,sans-serif}
+@media(max-width:700px){
+  main{width:94vw;padding-top:14px}
+  header h1{font-size:25px}
+  header a{font-size:15px}
+  .lab-menu{gap:4px;margin:14px 0}
+  .lab-menu button{flex-direction:column;gap:6px;min-height:64px;font-size:clamp(12px,3.2vw,15px);border-radius:14px}
+  .lab-play{height:clamp(480px,70svh,660px)}
+  details{font-size:15px}
+  header a img{display:none}
+  details ol{grid-template-columns:auto}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+__SKETCH_CSS__
+</style>
+</head>
+<body>
+<main>
+<header><h1>Five ways into a story</h1><a href="../index.html"><img src="../art/olive.webp" alt="">Bookshelf ↗</a></header>
+<nav class="lab-menu" aria-label="Story picker experiments"></nav>
+<div id="stage"></div>
+<details><summary>10 familiar patterns set aside</summary>
+<ol>
+<li>Rows of books on wooden shelves</li><li>A grid of cover cards</li>
+<li>A carousel of recommendations</li><li>A ranked list of bestsellers</li>
+<li>A featured story banner</li><li>Browsing by genre tabs</li>
+<li>A search box as the starting point</li><li>A reading progress dashboard</li>
+<li>A “continue reading” row</li><li>A locked sequence of levels</li>
+</ol></details>
+</main>
+<script>
+'use strict'
+__SKETCH_JS__
+const narration=new Audio()
+let endClip
+const lib={
+  books:__BOOKS__,
+  pic:(key,alt='',cls='')=>`<img draggable="false" src="../art/${key}.webp" alt="${alt}" class="${cls}">`,
+  art:key=>'../art/'+key+'.webp',
+  hush(){
+    narration.pause()
+    const done=endClip
+    endClip=null
+    narration.onended=narration.onerror=null
+    done?.()
+  },
+  listen(id,done){
+    this.hush()
+    endClip=done
+    narration.src='../audio/'+id+'.mp3'
+    narration.onended=narration.onerror=()=>this.hush()
+    narration.play().catch(()=>{if(endClip===done)this.hush()})
+  }
+}
+const designs={paint:['Paint',paint],echo:['Listen',echo],tidepool:['Tidepool',tidepool],lanterns:['Stars',lanterns],machine:['Story Pop',machine]}
+const menu=document.querySelector('.lab-menu')
+menu.innerHTML=Object.entries(designs).map(([key,[label]],i)=>`<button data-view="${key}"><b>${i+1}</b>${label}</button>`).join('')
+function mount(){
+  lib.hush()
+  let key=location.hash.slice(1)
+  if(!Object.hasOwn(designs,key))key='paint'
+  for(const btn of menu.children)btn.setAttribute('aria-pressed',String(key===btn.dataset.view))
+  const host=document.createElement('div')
+  host.className='lab-play'
+  document.querySelector('#stage').replaceChildren(host)
+  designs[key][1](host,lib)
+}
+menu.onclick=e=>{
+  const btn=e.target.closest('button')
+  if(!btn)return
+  history.replaceState(null,'','#'+btn.dataset.view)
+  mount()
+}
+document.querySelector('#stage').onclick=e=>{
+  const btn=e.target.closest('button[data-act=open-book]')
+  if(btn&&lib.books.some(b=>b.id===btn.dataset.id))location.assign('../index.html#'+btn.dataset.id)
+}
+window.addEventListener('hashchange',mount)
+window.addEventListener('pagehide',()=>lib.hush())
+document.addEventListener('visibilitychange',()=>{if(document.hidden)lib.hush()})
+mount()
+</script>
+</body>
+</html>

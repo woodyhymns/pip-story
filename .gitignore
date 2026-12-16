@@ -2,5 +2,5 @@ node_modules/
 work/
 qa/
 dist/
-index.html
+/index.html
 .DS_Store
