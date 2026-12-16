@@ -15,7 +15,9 @@ function guide(){
   const stopAt=pauseHere()
   coaching={stopAt,state:'think',choices:stopAt?.[2]?shuffled(stopAt.slice(2,4)):[]}
   openPanel('coach')
-  coachSpeak(stopAt?teacherKey():book().id+'-ask-'+page)
+  preparePictures($('.tutor'),()=>{
+    if(panel.open&&modal==='coach')coachSpeak(stopAt?teacherKey():book().id+'-ask-'+page)
+  })
 }
 function coachSpeak(...queue){
   stop()
@@ -61,13 +63,18 @@ function redrawCoach(){
   panel.scrollTop=0
 }
 function guess(key){
-  if(modal!=='coach'||!coaching.stopAt?.[2])return
+  if(modal!=='coach'||!coaching.stopAt?.[2]||!picturesReady($('.tutor')))return
   const yes=coaching.stopAt[2][0]===key
   coaching.state=yes?'found':'hint'
-  redrawCoach()
   const id=teacherKey()
-  if(yes)coachSpeak(id+'-yes',id+'-model','olive-voice')
-  else coachSpeak(id+'-no')
+  if(yes){
+    redrawCoach()
+    coachSpeak(id+'-yes',id+'-model','olive-voice')
+  }else{
+    $('.chat-line>span:last-child').textContent=coaching.stopAt[3][1]
+    $('.chat-line').dataset.id=id+'-no'
+    coachSpeak(id+'-no')
+  }
 }
 function giveExample(){
   coaching.state='model'
@@ -108,14 +115,18 @@ function storyOrder(){
 }
 function orderPicture(n){
   const q=task()
-  if(!q||q.type!=='order'||quiz.solved||q.placed.includes(n))return
+  if(mode!=='game'||panel.open||!q||q.type!=='order'||quiz.solved||q.placed.includes(n)||!picturesReady($('.task')))return
   stop()
   if(book().order[q.placed.length]!==n){
-    q.retry=true;game();play('olive-look');return
+    $('.feedback').textContent='Look for an earlier clue.';play('olive-look');return
   }
-  q.retry=false;q.placed.push(n)
-  if(q.placed.length===3){quiz.solved=true;record()}
-  game()
+  q.placed.push(n)
+  const chosen=$('.order-pictures button[data-id="'+n+'"]')
+  chosen.disabled=true
+  chosen.insertAdjacentHTML('beforeend','<span>'+q.placed.length+'</span>')
+  $('.feedback').textContent='Tap the pictures in story order.'
+  $('.timeline h1').textContent=q.placed.length===3?'You told the story!':'What happened next?'
+  if(q.placed.length===3){quiz.solved=true;record();topBar();markSolved()}
   play(book().id+n,()=>later(()=>{
     if(quiz.solved)play('olive-solve',()=>later(advance,600))
     else play('olive-next')

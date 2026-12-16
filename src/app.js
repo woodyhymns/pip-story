@@ -76,7 +76,13 @@ function play(id,done,track=false){
     complete=true
     cancelAnimationFrame(frame)
     clearHighlight()
-    if(failed){toast('Tap the speaker to try again.');stop();return}
+    if(failed){
+      stop()
+      if(mode==='game'&&task()&&!quiz.solved&&$('.feedback')){
+        $('.feedback').textContent=task().type==='listen'?'Find the '+task().key+'. Tap the speaker to retry.':'Tap the speaker to try again.'
+      }else toast('Tap the speaker to try again.')
+      return
+    }
     done?.()
   }
   player.onended=player.onerror=null
@@ -334,7 +340,7 @@ function render(){
   if(mode==='home')home()
   if(mode==='story')story()
   if(mode==='cards')cards()
-  if(mode==='game')game()
+  if(mode==='game')game(ask)
 }
 function go(next){
   stop()
@@ -342,7 +348,6 @@ function go(next){
   if(mode!=='story'&&full)exitFull()
   if(mode==='game')newRound()
   render()
-  if(mode==='game')ask()
   window.scrollTo(0,0)
 }
 function cards(){
@@ -393,12 +398,13 @@ function newRound(){
   quiz={questions,index:0,wrong:[],solved:false,practice:[]}
 }
 const task=()=>quiz.questions[quiz.index]
-function game(){
+function game(onReady){
   const {questions,index,wrong,solved}=quiz
   if(index===questions.length)return result()
   const {type,key,choices}=task(), print=type==='print', recall=type==='recall'
   const packing=episode===0&&type==='listen'
   const sounds=type==='phonics'
+  const help=packing?'Tap a fruit or drag it into the basket.':type==='listen'?'Tap the picture you hear.':print?'Tap the word that matches the picture.':'Tap the speaker to listen again.'
   const prompt=packing?'Pack the picnic':recall?book().question[0]:print?'Find the word':sounds?'Blend the sounds':'Listen and find'
   main.innerHTML=`<section class="playground">
     <div class="collection-head">${episodeButton()}<div class="quiz-progress">${questions.map((q,i)=>`<span class="${i===index?'current':''}">${i<index||i===index&&solved?pic('star'):''}</span>`).join('')}<b>${index+1} / ${questions.length}</b></div></div>
@@ -415,12 +421,13 @@ function game(){
           ${solved&&w===key?`<i>${icon('check')}</i>`:''}
         </button>`).join('')}
       </div>
-      <div class="feedback" role="status">${solved?`${pic('star')}<strong lang="en">${pretty(key)}</strong> <button class="pill green" data-act="advance">${index===questions.length-1?'Finish':'Next'}${icon('next',16)}</button>`:wrong.length?`<span>Try again</span>${wrong.length>1?' '+key:''}`:packing?'<span>Tap a fruit or drag it into the basket.</span>':'<span>Tap the speaker to listen again.</span>'}</div>
+      <div class="feedback" role="status">${wrong.length?'Try again':help}</div>
     </div>`}
   </section>`
+  preparePictures($('.task'),onReady)
 }
 function ask(){
-  if(!task()||quiz.solved)return
+  if(mode!=='game'||panel.open||!task()||quiz.solved||!picturesReady($('.task')))return
   stop()
   const b=$('.listen-again')
   b.classList.add('talking')
@@ -438,8 +445,21 @@ function record(){
   if(quiz.index===quiz.questions.length-1)prefs.rounds[episode]++
   save()
 }
+// Keep the decoded tiles mounted after a guess. Selecting a tile must never
+// cause the other choices to disappear or make a second network request.
+function markSolved(){
+  const taskEl=$('.task')
+  const activeStar=$('.quiz-progress .current')
+  if(activeStar)activeStar.innerHTML=pic('star')
+  taskEl.querySelectorAll(questionButtons).forEach(button=>button.disabled=true)
+  const lastOne=quiz.index===quiz.questions.length-1
+  taskEl.querySelector('.feedback').innerHTML=`${task().type==='order'?'':pic('star')+'<strong lang="en">'+pretty(task().key)+'</strong>'}
+    <button class="pill green" data-act="advance">${lastOne?'Finish':'Next'}${icon('next',16)}</button>`
+}
 function answer(choice){
-  if(!task()||quiz.solved||quiz.wrong.includes(choice))return
+  if(mode!=='game'||panel.open||!task()||quiz.solved||quiz.wrong.includes(choice)||!picturesReady($('.task')))return
+  const selected=$('.choice[data-id="'+choice+'"]')
+  if(!selected||selected.disabled)return
   stop()
   const {key,type}=task()
   if(choice!==key){
@@ -448,20 +468,27 @@ function answer(choice){
     if(!prefs.review.includes(id))prefs.review.push(id)
     save()
     if(!quiz.practice.includes(key))quiz.practice.push(key)
-    game()
+    selected.disabled=true
+    selected.classList.add('wrong')
+    $('.feedback').textContent=quiz.wrong.length>1?'Try again · '+key:'Try again'
     play('retry',()=>later(ask,260))
     return
   }
-  quiz.solved=true;record();topBar();game()
+  quiz.solved=true
+  record()
+  topBar()
+  selected.classList.add('right')
+  selected.insertAdjacentHTML('beforeend','<i>'+icon('check')+'</i>')
+  if($('.drop'))$('.drop').outerHTML=packTarget()
+  markSolved()
   play(word(key),()=>later(()=>play(['correct','good-1','good-2','good-3'][quiz.index%4],()=>later(advance,580)),200))
 }
 function advance(){
   if(!quiz?.solved)return
   stop()
   quiz.index++;quiz.solved=false;quiz.wrong=[]
-  game()
-  if(task())ask()
-  else play('cheer')
+  game(ask)
+  if(!task())play('cheer')
 }
 function practiceList(words){
   return `<div class="practice">${[...new Set(words)].map(w=>`<button lang="en" data-act="practice" data-id="${word(w)}">${art[word(w)]?pic(word(w)):''}${pretty(w)}${icon('speaker',15)}</button>`).join('')}</div>`
@@ -569,7 +596,6 @@ function preference(key){
   if(panel.open){
     if(mode==='story')story()
     if(mode==='cards')cards()
-    if(mode==='game')game()
     openPanel(modal)
   }else if(key==='auto'){
     $('[data-id="auto"]').setAttribute('aria-checked',prefs.auto)
@@ -599,7 +625,7 @@ function overBasket(e){
 }
 document.addEventListener('pointerdown',e=>{
   const tile=e.target.closest('.packing .choice:not(:disabled)')
-  if(!tile||carry||!e.isPrimary||e.button!==0)return
+  if(!tile||carry||!e.isPrimary||e.button!==0||!picturesReady($('.task')))return
   carry={id:e.pointerId,x:e.clientX,y:e.clientY,tile}
   tile.setPointerCapture(e.pointerId)
 })
@@ -716,6 +742,7 @@ document.addEventListener('click',e=>{
     case 'jump':selectBook(...id.split('-').map(Number),true);break
     case 'restart':selectBook(episode,0,true);break
     case 'another':selectBook((episode+1)%books.length,0,true);break
+    case 'retry-pictures':retryPictures();break
     case 'answer':answer(id);break
     case 'ask':ask();break
     case 'advance':advance();break
@@ -758,6 +785,7 @@ window.addEventListener('hashchange',()=>{
   if(location.hash&&!followLink())showShelf('story',true)
 })
 if(!followLink()){
+  if(location.pathname.endsWith('/games.html'))intent='game'
   if(history.state?.reader||location.hash)history.replaceState(null,'',location.href.split('#')[0])
   render()
 }

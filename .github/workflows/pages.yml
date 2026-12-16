@@ -23,7 +23,9 @@ jobs:
       - run: npm ci
       - run: npm run build
       - name: Test the browser build
-        run: node scripts/web-test.mjs
+        run: |
+          node scripts/web-test.mjs
+          node scripts/test-game-images.mjs
         env:
           BROWSER_BIN: /usr/bin/google-chrome
       - uses: actions/configure-pages@v5

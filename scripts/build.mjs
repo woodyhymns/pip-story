@@ -53,7 +53,29 @@ for(const b of books){
     images['thumb-'+id]=thumb
   }
 }
-const app=['books.mjs','scene-data.mjs','lessons.mjs','icons.js','bookshelf.js','activities.js','coaching.js','app.js'].map(f=>read('src/'+f).replace(/^export /gm,'')).join('\n')
+// The pictures needed to play should never have to compete with background
+// downloads. Every game tile has a local copy in the first HTML response.
+const gameImages=new Set(['star','olive',...Array.from({length:8},(_,i)=>'bag'+i)])
+for(const b of books){
+  for(const key of [...b.words,...b.targets,...b.question.slice(1)])gameImages.add(key)
+  for(const n of b.order||[])gameImages.add('thumb-'+b.id+n)
+  for(const [,,yes,no] of lessons[b.id])if(yes){gameImages.add(yes[0]);gameImages.add(no[0])}
+}
+const smallArt={}
+for(const key of gameImages){
+  const source=await loadImage(images[key])
+  const ratio=Math.min(1,240/Math.max(source.width,source.height))
+  const c=createCanvas(Math.round(source.width*ratio),Math.round(source.height*ratio))
+  const context=c.getContext('2d')
+  context.drawImage(source,0,0,c.width,c.height)
+  const pixels=context.getImageData(0,0,c.width,c.height).data
+  let ink=0
+  for(let n=3;n<pixels.length;n+=4)if(pixels[n]>100)ink++
+  assert(ink>c.width*c.height*.025,'Empty game picture '+key)
+  smallArt[key]='data:image/webp;base64,'+c.toBuffer('image/webp',76).toString('base64')
+}
+
+const app=['books.mjs','scene-data.mjs','lessons.mjs','icons.js','picture-gate.js','bookshelf.js','activities.js','coaching.js','app.js'].map(f=>read('src/'+f).replace(/^export /gm,'')).join('\n')
 const fontLicense=['OFL.txt','Fredoka-OFL.txt'].map(f=>read('assets/fonts/'+f)).join('\n')
 const manifest={
   id:'./',start_url:'./bookshelf.html',scope:'./',name:'Pip & Pals',short_name:'Pip & Pals',lang:'en',
@@ -81,7 +103,7 @@ for(const offline of [true,false]){
   const audio=Object.fromEntries(Object.entries(clips).map(([k,p])=>[k,asset(offline||instant.has(k)||k.startsWith('sound-'),p,'audio/mpeg','audio/'+k+'.mp3')]))
   const font=name=>asset(offline,'assets/fonts/'+name+'.woff2','font/woff2','fonts/'+name+'.woff2')
   const css=read('src/style.css').replace('__FONT__',font('andika')).replace('__TITLE__',font('fredoka')).replace('__GRAIN__',art.grain).replace('__LEFT__',art.left).replace('__RIGHT__',art.right).replace('__PLANK__',art.plank)
-  const payload='const {audio,art,times,subtitles}='+JSON.stringify({audio,art,times,subtitles})+';'
+  const payload='const {audio,art,times,subtitles,smallArt}='+JSON.stringify({audio,art,times,subtitles,smallArt:offline?{}:smallArt})+';'
   new Function(payload+'\n'+app)
   const html=read('src/frame.html').replace('__CSS__',()=>css).replace('__ICON__',art.logo).replace('__APP__',()=>app)
    .replace('__MANIFEST__',offline?'':'<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">')
@@ -94,6 +116,7 @@ for(const offline of [true,false]){
 }
 // A direct entry point also works for returning readers with an older cached homepage.
 copyFileSync('dist/index.html','dist/bookshelf.html')
+copyFileSync('dist/index.html','dist/games.html')
 // The optional experiment gallery is kept out of the child-facing UI.
 const variants=['paint','echo','tidepool','lanterns','machine']
 const contents=ext=>variants.map(key=>read('studio/'+key+'.'+ext)).join('\n')

@@ -40,7 +40,7 @@ async function prime(){
   await Promise.all([worker(),worker(),worker()])
 }
 
-self.addEventListener('install',evt=>evt.waitUntil(prime()))
+self.addEventListener('install',evt=>evt.waitUntil(prime().then(()=>self.skipWaiting())))
 self.addEventListener('activate',evt=>evt.waitUntil((async()=>{
   for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==cacheName)await caches.delete(key)
   await self.clients.claim()
@@ -65,7 +65,7 @@ self.addEventListener('fetch',evt=>{
   const url=new URL(evt.request.url)
   url.search=''
   url.hash=''
-  if(url.href===root+'bookshelf.html')url.pathname=url.pathname.slice(0,-'bookshelf.html'.length)
+  if(url.href===root+'bookshelf.html'||url.href===root+'games.html')url.pathname=new URL(root).pathname
   if(url.href===root||url.href===root+'studio/')url.pathname+='index.html'
   if(evt.request.method==='GET'&&urls.has(url.href))evt.respondWith(getFile(evt.request,url.href))
 })

@@ -1047,3 +1047,14 @@ button.volume{position:relative;isolation:isolate;width:15.85%;border-radius:3% 
 @media(orientation:landscape) and (min-height:701px){
   .library{padding-bottom:3svh}
 }
+
+/* Reserve the picture area while decoding. Never show an empty, tappable card. */
+.task,.tutor{position:relative}
+.picture-status{position:absolute;inset:2px;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--ivory);border-radius:inherit;color:var(--forest);text-align:center;font-size:clamp(18px,2vw,24px)}
+[data-pictures=loading] .picture-status:before{content:"";width:24px;height:24px;border-radius:50%;border:5px solid #dcebb8;border-top-color:#58862c;animation:loadPictures .85s linear infinite}
+@keyframes loadPictures{to{transform:rotate(360deg)}}
+[data-pictures=paint] .picture-status{background:transparent;color:transparent}
+.task .choices:not(.print) .choice{display:grid;place-items:center;grid-template-columns:minmax(0,1fr)}
+.task .choice>img,.task .clue>img,.order-pictures img,.flash img,.coach-choices img{display:block;min-width:0;max-width:100%;object-fit:contain}
+.task .clue{width:min(70%,330px)}
+.order-pictures img{object-fit:cover}

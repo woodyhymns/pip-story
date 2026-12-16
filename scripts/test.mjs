@@ -196,6 +196,7 @@ async function touch(){
   await swipe(80,280,291,280)
   assert.equal(await p.evaluate(()=>page),0)
   await p.locator('nav [data-id=game]').tap()
+  await p.waitForSelector('.task[data-pictures=ready]')
   const key=await p.evaluate(()=>task().key)
   const a=await p.locator('.choice[data-id='+key+']').boundingBox(),d=await p.locator('.drop').boundingBox()
   await swipe(a.x+a.width/2,a.y+a.height/2,18,17)

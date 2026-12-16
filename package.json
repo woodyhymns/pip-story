@@ -11,7 +11,8 @@
     "audio": "node scripts/audio.mjs",
     "test:web": "node scripts/web-test.mjs",
     "test:studio": "node scripts/test-studio.mjs",
-    "check:audio": "node scripts/check-audio.mjs"
+    "check:audio": "node scripts/check-audio.mjs",
+    "test:pictures": "node scripts/test-game-images.mjs"
   },
   "devDependencies": {
     "@fontsource/andika": "^5.3.1",

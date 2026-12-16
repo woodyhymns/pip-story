@@ -24,7 +24,7 @@ Ten original English picture books for young children and their grown-ups. Pick 
 - **Auto-turn** is on for continuous listening. Turn it off to pause for conversation after each page. Tap the question under the sentence to hear it. Settings include speed, questions, picture clues and motion.
 - **Read with Olive** is on by default in the longer stories. The owl pauses at a few moments for a prediction, a choice or a speaking turn. If a choice misses the clue, Olive explains where to look next. Tap to hear a model answer or practice one phrase at a time. Read on when ready. The activities use prewritten feedback and never record or evaluate speech. Use the owl button or the settings switch to choose guided or continuous reading.
 - **Words** has picture cards and a sound activity. Tap a letter group to hear its sound, slide from left to right or use Blend. Each vowel team stays on one tile.
-- **Games** has eight challenges per short story and nine per longer one. The additional challenge asks children to put three pictures in story order. Listen for objects, match pictures to words, blend sounds, then remember an event. A tap works wherever a drag is offered. Try as often as you like.
+- [**Games**](https://woodyhymns.github.io/pip-story/games.html) has eight challenges per short story and nine per longer one. The additional challenge asks children to put three pictures in story order. Listen for objects, match pictures to words, blend sounds, then remember an event. The question waits for every picture to appear. If a picture fails, Try again restores the same question without changing the score. A tap works wherever a drag is offered. Try as often as you like.
 - **Stars** shows listening progress, completed games and words to revisit. Each challenge earns a single star. This is a play record, not a reading assessment. A correct first attempt on the same challenge clears the corresponding practice word.
 
 ## Privacy and offline use
@@ -51,6 +51,7 @@ Use Node 22 and `npm ci`. All reading materials are checked in.
 - `npm run serve` serves the offline file at [localhost](http://127.0.0.1:8781/).
 - `npm test` runs browser tests for narration, progress, game rounds, gestures and layout. Set `BROWSER_BIN` to a Chrome executable or run `npx playwright-core install chromium`.
 - `npm run test:web` runs the hosted build in a local test server, then checks it offline. Run `node scripts/web-test.mjs https://woodyhymns.github.io/pip-story/` to verify the published build.
+- `npm run test:pictures` checks the tablet game with missing and delayed images. Set `ENGINE=webkit` to repeat this test in Playwright WebKit.
 - `npm run test:studio` verifies the five prototype interactions in desktop and phone layouts.
 - `npm run check:audio` uses FFmpeg to check voice levels and word timings, then assembles the bedtime audio preview with page turns.
 - `npm run art` redraws the paper scenes and icons. `npm run audio` requires a network connection and FFmpeg to synthesize missing or changed clips. Neither is needed for a normal build.
