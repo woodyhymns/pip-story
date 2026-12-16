@@ -53,7 +53,7 @@ function refreshRows(){
 window.addEventListener('resize',refreshRows)
 function showShelf(destination='story',restore=false){
   if(panel.open){panel.close();modal=''}
-  if(location.hash)history.replaceState(null,'',location.href.split('#')[0])
+  if(location.hash||history.state?.reader)history.replaceState(null,'',location.href.split('#')[0])
   intent=destination
   go('home')
   if(restore)window.scrollTo(0,shelfScroll)
@@ -64,7 +64,6 @@ function chooseVolume(id){
   const {at}=placeOf(index)
   shelfScroll=window.scrollY
   if(intent==='story'){
-    history.pushState(null,'','#'+id+(at?'/'+(at+1):''))
     selectBook(index,at,true)
   }else{
     episode=index

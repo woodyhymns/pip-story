@@ -1,6 +1,6 @@
 # Pip & Pals
 
-[Read and play in your browser](https://woodyhymns.github.io/pip-story/)
+[Read and play in your browser](https://woodyhymns.github.io/pip-story/) · [Listen to One Little Light](https://woodyhymns.github.io/pip-story/One-Little-Light.mp3)
 
 Ten original English picture books for young children and their grown-ups. Pick a cover on the bookshelf to start listening. Three short read-alouds and seven longer stories share a cut-paper look, with protagonists ranging from a girl flying a kite to a robot making a delivery.
 
@@ -19,7 +19,7 @@ Ten original English picture books for young children and their grown-ups. Pick 
 
 ## Reading together
 
-- **My Bookshelf** is the home page. Pick All books, Short stories or Longer stories. A red ribbon marks the page you left off on. A green check means every page has been heard. Tap a cover to read or resume. The book title opens the page picker. Tap Bookshelf to return. Use the play button, the page arrows, or a swipe. The speaker replays just one page.
+- **My Bookshelf** opens first when you launch the app or refresh a reading session started from the shelf. Explicit story links still open the requested book or page. Pick All books, Short stories or Longer stories. A red ribbon marks the page you left off on. A green check means every page has been heard. Tap a cover to read or resume. The book title opens the page picker. Tap Bookshelf to return. Use the play button, the page arrows, or a swipe. The speaker replays just one page.
 - **Chinese subtitles** are optional. Tap the Chinese button next to reading speed to show or hide a translation below each English line. The setting is saved in this browser. Narration, questions and games stay in English.
 - **Auto-turn** is on for continuous listening. Turn it off to pause for conversation after each page. Tap the question under the sentence to hear it. Settings include speed, questions, picture clues and motion.
 - **Read with Olive** is on by default in the longer stories. The owl pauses at a few moments for a prediction, a choice or a speaking turn. If a choice misses the clue, Olive explains where to look next. Tap to hear a model answer or practice one phrase at a time. Read on when ready. The activities use prewritten feedback and never record or evaluate speech. Use the owl button or the settings switch to choose guided or continuous reading.
@@ -41,7 +41,7 @@ After a complete first load, the web edition can reopen offline in browsers that
 
 The original stories use repeated sounds, visual clues before a page turn and a small kindness that changes the ending. Design references include the Caldecott books [Kitten’s First Full Moon](https://www.ala.org/winner/kittens-first-full-moon-0), [A Sick Day for Amos McGee](https://www.ala.org/winner/sick-day-amos-mcgee) and [This Is Not My Hat](https://www.ala.org/winner/not-my-hat). All story text and pictures were created for Pip & Pals.
 
-The paper collages are drawn with Canvas. The covers use Lilita One, Chewy and Bree Serif from Fontsource under the SIL Open Font License. Narration and word clips were generated ahead of time with the US English Ava neural voice. Olive uses a separate US English Jenny neural voice. Short letter-sound recordings come from the companion [Phonics Story Quest](https://github.com/woodyhymns/phonics-story-quest) project. Sound models are approximate, especially isolated consonants. Andika and Fredoka are distributed under the SIL Open Font License in `assets/fonts`.
+The paper collages are drawn with Canvas. The covers use Lilita One, Chewy and Bree Serif from Fontsource under the SIL Open Font License. Each book is synthesized as a continuous performance, then split during quiet gaps with word timings rebased to each page. Ava reads the garden and bedtime stories, Andrew narrates the mysteries and rescue, and Brian reads the concert and delivery stories. Olive uses Emma for conversation and practice. The US English recordings are generated ahead of time. Short letter-sound recordings come from the companion [Phonics Story Quest](https://github.com/woodyhymns/phonics-story-quest) project. Sound models are approximate, especially isolated consonants. Andika and Fredoka are distributed under the SIL Open Font License in `assets/fonts`.
 
 ## Development
 
@@ -52,6 +52,7 @@ Use Node 22 and `npm ci`. All reading materials are checked in.
 - `npm test` runs browser tests for narration, progress, game rounds, gestures and layout. Set `BROWSER_BIN` to a Chrome executable or run `npx playwright-core install chromium`.
 - `npm run test:web` runs the hosted build in a local test server, then checks it offline. Run `node scripts/web-test.mjs https://woodyhymns.github.io/pip-story/` to verify the published build.
 - `npm run test:studio` verifies the five prototype interactions in desktop and phone layouts.
+- `npm run check:audio` uses FFmpeg to check voice levels and word timings, then assembles the bedtime audio preview with page turns.
 - `npm run art` redraws the paper scenes and icons. `npm run audio` requires a network connection and FFmpeg to synthesize missing or changed clips. Neither is needed for a normal build.
 
 Story scripts and activities live in `src/books.mjs`. Picture positions use a 1200 × 520 coordinate system. Extended story layouts and touch targets share data in `src/scene-data.mjs`. The optional Chinese captions in `src/subtitles.mjs` are matched to the exact English line. The mobile illustrations use the same coordinates with a separate framing pass. The Pages workflow builds and tests the web edition on each push to main.

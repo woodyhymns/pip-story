@@ -56,7 +56,7 @@ for(const b of books){
 const app=['books.mjs','scene-data.mjs','lessons.mjs','icons.js','bookshelf.js','activities.js','coaching.js','app.js'].map(f=>read('src/'+f).replace(/^export /gm,'')).join('\n')
 const fontLicense=['OFL.txt','Fredoka-OFL.txt'].map(f=>read('assets/fonts/'+f)).join('\n')
 const manifest={
-  id:'./',start_url:'./',scope:'./',name:'Pip & Pals',short_name:'Pip & Pals',lang:'en',
+  id:'./',start_url:'./bookshelf.html',scope:'./',name:'Pip & Pals',short_name:'Pip & Pals',lang:'en',
   description:'Explore the bookshelf, hear stories and play word games.',
   display:'standalone',theme_color:'#fff9e9',background_color:'#fff9e9',
   icons:[192,512].map(n=>({src:'icon-'+n+'.png',sizes:n+'x'+n,type:'image/png'}))
@@ -66,6 +66,7 @@ for(const dir of ['art','audio','fonts'])mkdirSync('dist/'+dir,{recursive:true})
 for(const n of [192,512])copyFileSync('assets/icon-'+n+'.png','dist/icon-'+n+'.png')
 writeFileSync('dist/manifest.webmanifest',JSON.stringify(manifest))
 writeFileSync('dist/.nojekyll','')
+copyFileSync('assets/preview/One-Little-Light.mp3','dist/One-Little-Light.mp3')
 const resources=new Set(['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'])
 function asset(offline,path,type,out){
   assert(existsSync(path),path)

@@ -93,7 +93,7 @@ export const echoParts=Object.fromEntries(Object.entries(lessons).flatMap(([id,s
 
 export const coachLines={
   ...Object.fromEntries(Object.entries(echoParts).flatMap(([id,parts])=>parts.map((part,i)=>[id+'-part'+i,part.replace(/,$/,'')]))),
-  'olive-welcome':'Hi, I’m Olive. Let’s read together! I’ll stop and let you solve a few puzzles.',
+  'olive-welcome':'Hi, I’m Olive! Let’s read together.',
   'olive-voice':'Now you try. You can use your own words.',
   'olive-order':'Can you put these pictures in story order? Tap what happened first.',
   'olive-next':'What happened next?',

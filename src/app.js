@@ -80,7 +80,7 @@ function play(id,done,track=false){
     done?.()
   }
   player.onended=player.onerror=null
-  player.src=audio[id]
+  player.src=warmLine?.id===id&&warmLine.src?warmLine.src:audio[id]
   player.playbackRate=id.startsWith('sound-')?1:prefs.speed
   player.onended=()=>finish()
   player.onerror=()=>finish(true)
@@ -107,22 +107,57 @@ function say(id,el){
   el?.classList.add('talking')
   play(id,()=>later(stop,240))
 }
+// Leave the listener a little time to think at a question or a reveal.
+// These are additional pauses after the narrator's natural breath.
+const rests={
+  picnic:[850,850,1250,700,980,1800],
+  rain:[1150,950,1150,1250,1000,1800],
+  night:[1430,1870,1950,1400,1630,1520,2010,2650],
+  hat:[1130,760,1330,1080,1670,1010,1190,1300,1900],
+  beat:[1100,950,1520,1400,1490,1630,1150,1570,1900],
+  seed:[1250,1560,1420,1360,1510,1550,1190,1510,1620,2020],
+  case:[1100,1420,1820,1280,1450,1620,1780,1420,1310,1660,2020],
+  kite:[940,1120,1730,1160,1060,1360,1120,1800],
+  shell:[1060,1310,1550,1660,1370,1540,1020,1350,1900],
+  dot:[1110,1010,1670,1110,1220,1300,1460,1240,1560,1950]
+}
+const restAfterPage=()=>Math.round((rests[book().id]?.[page]??1350)/prefs.speed)
+
+// Warm just one upcoming line while its illustration is loading. Keep speech
+// playback on the same unlocked media element on phones.
+let warmLine=null
+function prepareNextLine(id){
+  if(location.protocol==='file:'||!id||!audio[id]||audio[id].startsWith('data:'))return
+  if(warmLine?.id===id)return
+  const entry={id}
+  warmLine=entry
+  fetch(audio[id],{priority:'low'}).then(async response=>{
+    if(!response.ok||warmLine!==entry)return
+    const reader=new FileReader()
+    reader.onload=()=>{if(warmLine===entry)entry.src=reader.result}
+    reader.readAsDataURL(await response.blob())
+  }).catch(()=>{}) // Ordinary playback still requests the file on demand.
+}
+
 function read(one=false){
   stop();active='read';syncPlayer()
   const id=book().id+page
   $('.voice')?.classList.add('talking')
-  function narrate(){play(id,()=>{
-    if(!prefs.read.includes(id)){prefs.read.push(id);save()}
-    $('.voice')?.classList.remove('talking')
-    if(one){stop();return}
-    if(withOlive()&&pauseHere()){later(guide,550);return}
-    if(!prefs.auto){stop();if(prefs.questions)later(invite,520);return}
-    later(()=>{
-      stop()
-      if(last())openPanel('end')
-      else turn(page+1)
-    },episode===2?2600:2100)
-  },true)}
+  function narrate(){
+    play(id,()=>{
+      if(!prefs.read.includes(id)){prefs.read.push(id);save()}
+      $('.voice')?.classList.remove('talking')
+      if(one){stop();return}
+      if(withOlive()&&pauseHere()){later(guide,790);return}
+      if(!prefs.auto){stop();if(prefs.questions)later(invite,520);return}
+      later(()=>{
+        stop()
+        if(last())openPanel('end')
+        else turn(page+1)
+      },restAfterPage())
+    },true)
+    if(!one&&!last()&&prefs.auto)prepareNextLine(book().id+(page+1))
+  }
   if(!one&&withOlive()&&!prefs.metOlive){
     play('olive-welcome',()=>{prefs.metOlive=true;save();later(narrate,220)})
   }else narrate()
@@ -501,7 +536,9 @@ function selectBook(i,at=0,explicit=false){
   episode=i;prefs.episode=i;page=at
   if(mode==='story'||explicit){
     prefs.pages[i]=at
-    if(!location.hash)history.pushState(null,'','#'+book().id+(at?'/'+(at+1):''))
+    // The root always reopens on the shelf. Keep the browser Back entry,
+    // but never turn an ordinary selection into a bookmarked deep link.
+    if(!location.hash&&!history.state?.reader)history.pushState({reader:true},'')
   }
   else page=prefs.pages[i]
   save()
@@ -710,5 +747,17 @@ function followLink(){
   render()
   return true
 }
-window.addEventListener('hashchange',()=>{if(!followLink())showShelf('story',true)})
-if(!followLink())render()
+window.addEventListener('popstate',event=>{
+  if(location.hash)return
+  if(event.state?.reader){
+    if(panel.open){panel.close();modal=''}
+    go('story')
+  }else showShelf('story',true)
+})
+window.addEventListener('hashchange',()=>{
+  if(location.hash&&!followLink())showShelf('story',true)
+})
+if(!followLink()){
+  if(history.state?.reader||location.hash)history.replaceState(null,'',location.href.split('#')[0])
+  render()
+}
