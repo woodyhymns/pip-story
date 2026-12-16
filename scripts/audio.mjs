@@ -3,6 +3,7 @@ import {mkdirSync, existsSync, writeFileSync, readFileSync} from 'node:fs'
 import {buffer} from 'node:stream/consumers'
 import {execFileSync} from 'node:child_process'
 import {scripts,books,word} from '../src/books.mjs'
+import {coachLines} from '../src/lessons.mjs'
 const tts=new MsEdgeTTS({connectionTimeoutMs:14000,synthesisTimeoutMs:15000})
 const dir='assets/audio/'
 const timings={}
@@ -22,13 +23,13 @@ async function speak(id, phrase, line) {
 }
 const lines=new Set(books.flatMap(b=>b.pages.map((p,i)=>b.id+i)))
 try{
-  const jobs=Object.entries(scripts()).sort(([a],[b])=>Number(lines.has(b))-Number(lines.has(a)))
+  const jobs=Object.entries(process.argv.includes('--coach')?coachLines:{...scripts(),...coachLines}).sort(([a],[b])=>Number(lines.has(b))-Number(lines.has(a)))
   for(const [id,phrase] of jobs){
     const meta=dir+id+'.json'
     if(!existsSync(meta)||!existsSync(dir+id+'.mp3')||JSON.parse(readFileSync(meta)).phrase!==phrase){
       for(let n=0;n<4;n++){
         try {
-          await tts.setMetadata('en-US-AvaNeural',OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3,{wordBoundaryEnabled:true})
+          await tts.setMetadata(id.startsWith('olive-')?'en-US-JennyNeural':'en-US-AvaNeural',OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3,{wordBoundaryEnabled:true})
           await speak(id,phrase,lines.has(id))
           console.log(id,phrase)
           break
@@ -37,5 +38,5 @@ try{
     }
     if(lines.has(id))timings[id]=JSON.parse(readFileSync(meta)).times.map(t=>t.slice(1))
   }
-  writeFileSync(dir+'timings.json',JSON.stringify(timings,null,2))
+  if(!process.argv.includes('--coach'))writeFileSync(dir+'timings.json',JSON.stringify(timings,null,2))
 }finally{ tts.close() }

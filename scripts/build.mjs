@@ -2,12 +2,17 @@ import {readFileSync,readdirSync,writeFileSync,copyFileSync,mkdirSync,existsSync
 import {createHash} from 'node:crypto'
 import {createCanvas,loadImage} from '@napi-rs/canvas'
 import assert from 'node:assert/strict'
+import {lessons,coachLines} from '../src/lessons.mjs'
+import {spreadSpots} from '../src/scene-data.mjs'
+import {subtitles} from '../src/subtitles.mjs'
 import {books,scripts,word,blends} from '../src/books.mjs'
 const read=f=>readFileSync(f,'utf8')
 const toURI=(f,type)=>'data:'+type+';base64,'+readFileSync(f).toString('base64')
 const times=JSON.parse(read('assets/audio/timings.json'))
+const han=/\p{Script=Han}/u
+assert(han.test(subtitles.label))
 const clips={}
-for(const [id,phrase] of Object.entries(scripts())){
+for(const [id,phrase] of Object.entries({...scripts(),...coachLines})){
   const path='assets/audio/'+id
   assert.equal(JSON.parse(read(path+'.json')).phrase,phrase,'Update the audio for '+id)
   clips[id]=path+'.mp3'
@@ -22,10 +27,17 @@ const images=Object.fromEntries(readdirSync(imageDir).filter(f=>f.endsWith('.web
 mkdirSync('work/thumbs',{recursive:true})
 for(const b of books){
   for(const w of [...b.words,...b.question.slice(1)])assert(images[w]&&clips[w],w)
+  assert(lessons[b.id]?.length)
+  for(const [i,,yes,no] of lessons[b.id]){
+    assert(b.pages[i])
+    if(yes)for(const choice of [yes,no])assert(images[choice[0]],choice[0])
+  }
   for(const w of b.sounds)assert(blends[w],w)
   for(const [i,[line,key,prompt]] of b.pages.entries()){
     const id=b.id+i
+    assert(han.test(subtitles.lines[line]),id+' needs a Chinese subtitle')
     assert(images[id]&&images['small-'+id]&&prompt&&clips[key],id)
+    if(b.long)for(const [target] of spreadSpots(id))assert(clips[target],target)
     const tokens=line.split(' ').map(word)
     assert(tokens.includes(key),id+' key')
     assert.equal(times[id].length,tokens.length)
@@ -40,7 +52,7 @@ for(const b of books){
     images['thumb-'+id]=thumb
   }
 }
-const app=['books.mjs','icons.js','activities.js','app.js'].map(f=>read('src/'+f).replace(/^export /gm,'')).join('\n')
+const app=['books.mjs','scene-data.mjs','lessons.mjs','icons.js','activities.js','coaching.js','app.js'].map(f=>read('src/'+f).replace(/^export /gm,'')).join('\n')
 const fontLicense=['OFL.txt','Fredoka-OFL.txt'].map(f=>read('assets/fonts/'+f)).join('\n')
 const manifest={
   id:'./',start_url:'./',scope:'./',name:'Pip & Pals',short_name:'Pip & Pals',lang:'en',
@@ -67,15 +79,16 @@ for(const offline of [true,false]){
   const audio=Object.fromEntries(Object.entries(clips).map(([k,p])=>[k,asset(offline||instant.has(k)||k.startsWith('sound-'),p,'audio/mpeg','audio/'+k+'.mp3')]))
   const font=name=>asset(offline,'assets/fonts/'+name+'.woff2','font/woff2','fonts/'+name+'.woff2')
   const css=read('src/style.css').replace('__FONT__',font('andika')).replace('__TITLE__',font('fredoka')).replace('__GRAIN__',art.grain).replace('__LEFT__',art.left).replace('__RIGHT__',art.right)
-  const payload='const {audio,art,times}='+JSON.stringify({audio,art,times})+';'
+  const payload='const {audio,art,times,subtitles}='+JSON.stringify({audio,art,times,subtitles})+';'
   new Function(payload+'\n'+app)
-  const html=read('src/frame.html').replace('__CSS__',()=>css).replace('__ICON__',art.logo).replace('__APP__',()=>app).replace('__DATA__',()=>payload)
+  const html=read('src/frame.html').replace('__CSS__',()=>css).replace('__ICON__',art.logo).replace('__APP__',()=>app)
    .replace('__MANIFEST__',offline?'':'<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">')
    .replace('__SW__',offline?'':"if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js').catch(()=>{});")
    +'\n<!-- Font licenses\n'+fontLicense+'\n-->'
-  assert(!/\p{Script=Han}/u.test(html),'English only')
-  writeFileSync(offline?'index.html':'dist/index.html',html)
-  console.log(offline?'Offline':'Web',Math.round(Buffer.byteLength(html)/1024)+' KiB')
+  assert(!han.test(html),'Only the optional subtitle data may contain Chinese')
+  const output=html.replace('__DATA__',()=>payload)
+  writeFileSync(offline?'index.html':'dist/index.html',output)
+  console.log(offline?'Offline':'Web',Math.round(Buffer.byteLength(output)/1024)+' KiB')
 }
 const hash=createHash('sha256').update(read('src/sw.js'))
 for(const f of resources)if(f!=='./')hash.update(f).update(readFileSync('dist/'+f))

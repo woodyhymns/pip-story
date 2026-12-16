@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s)
 const $$=s=>[...document.querySelectorAll(s)]
 const main=$('main'),panel=$('dialog'),header=$('header')
-const defaults={episode:0,pages:books.map(()=>0),auto:true,speed:1,questions:true,spots:true,awards:[],read:[],review:[],rounds:books.map(()=>0),motion:true}
+const defaults={episode:0,pages:books.map(()=>0),auto:true,chinese:false,speed:1,questions:true,spots:true,awards:[],read:[],review:[],rounds:books.map(()=>0),motion:true}
 const storeKey='pip-pals-reader-2'
 let saved={}
 try{saved=JSON.parse(localStorage.getItem(storeKey))||{}}catch{}
@@ -22,7 +22,7 @@ const current=()=>book().pages[page]
 const last=()=>page===book().pages.length-1
 const labels={story:'Stories',cards:'Words',game:'Games'}
 const pretty=w=>w==='pip'?'Pip':w
-const maxStars=8
+const maxStars=b=>b.order?9:8
 let phonicsWord='',collected=new Set()
 function toast(message){
   clearTimeout(toastTimer)
@@ -111,17 +111,21 @@ function read(one=false){
   stop();active='read';syncPlayer()
   const id=book().id+page
   $('.voice')?.classList.add('talking')
-  play(id,()=>{
+  function narrate(){play(id,()=>{
     if(!prefs.read.includes(id)){prefs.read.push(id);save()}
     $('.voice')?.classList.remove('talking')
     if(one){stop();return}
+    if(withOlive()&&pauseHere()){later(guide,550);return}
     if(!prefs.auto){stop();if(prefs.questions)later(invite,520);return}
     later(()=>{
       stop()
       if(last())openPanel('end')
       else turn(page+1)
     },episode===2?2600:2100)
-  },true)
+  },true)}
+  if(!one&&withOlive()&&!prefs.metOlive){
+    play('olive-welcome',()=>{prefs.metOlive=true;save();later(narrate,220)})
+  }else narrate()
 }
 function togglePlay(){
   if(active!=='read')return read()
@@ -222,14 +226,14 @@ function progress(){
 function story(){
   const id=book().id+page,[en,key,prompt]=current()
   collected=new Set()
-  const spots=[...regions[id]]
+  const spots=book().long?spreadSpots(id):[...regions[id]]
   if(episode===0||(episode===1&&page===0))spots.push(['sun',961,98,140,143])
   const words=en.split(' ').map((token,i)=>{
     const w=word(token)
     const cls=w===key?'focus '+key:['red','yellow'].includes(w)?w:''
     return `<button data-act="word" data-id="${w}" class="token ${cls}">${token}</button>`
   }).join(' ')
-  main.innerHTML=`<section class="reader" aria-label="${book().title}">
+  main.innerHTML=`<section class="reader ${book().long?'long-read':''}" aria-label="${book().title}">
     <div class="book">
       <div class="stage" data-page="${id}">
         <div class="scene"><picture><source media="(max-width:650px) and (orientation:portrait)" srcset="${art['small-'+id]}">${pic(id,en,'drawing')}</picture>${details(id)}${spots.map(spot).join('')}</div>
@@ -240,9 +244,10 @@ function story(){
       <div class="caption">
         <button data-act="voice" class="voice circle" aria-label="Hear this page again">${icon('speaker',26)}</button>
         <div class="lines"><div class="sentence" lang="en">${words}</div>
+          <div id="story-translation" lang="zh-Hans" hidden></div>
           <button class="wonder" data-act="wonder" aria-label="Ask a story question">${icon('speaker',17)}<span>${prompt}</span></button>
         </div>
-        <button data-act="wonder" class="circle trans" title="Your turn" aria-label="Your turn. Hear a question">${icon('wonder',27)}</button>
+        <button data-act="coach" class="circle trans teacher ${withOlive()?'guided':''}" title="Read with Olive" aria-label="Read with Olive, your story coach">${pic('olive')}<i>${withOlive()?icon('check',13):'?'}</i></button>
 
       </div>
     </div>
@@ -253,9 +258,12 @@ function story(){
         <button data-act="play" class="circle primary" aria-label="Play story">${icon('play',36)}</button>
         ${last()?`<button data-act="finish" class="circle skip start-game" aria-label="Finish the story">${icon('game',32)}<span>Play</span></button>`:`<button data-act="next" class="circle skip" aria-label="Next page">${icon('next',28)}</button>`}
       </div>
-      <div class="options"><button data-act="speed" class="rate" aria-label="Reading speed">${prefs.speed.toFixed(prefs.speed===0.85?2:1)}× ${icon('down',16)}</button>${toggle('auto','Auto-turn')}</div>
+      <div class="options">
+        <button class="subtitle-toggle" data-act="toggle" data-id="chinese" lang="zh-Hans" aria-controls="story-translation" title="Chinese subtitles"><i>${icon('check',14)}</i>${subtitles.label}</button>
+        <button data-act="speed" class="rate" aria-label="Reading speed">${prefs.speed.toFixed(prefs.speed===0.85?2:1)}× ${icon('down',16)}</button>${toggle('auto','Auto-turn')}</div>
     </div>
   </section>`
+  showSubtitles()
   if(location.hash){
     try{history.replaceState(null,'','#'+book().id+(page?'/'+(page+1):''))}catch{}
   }
@@ -340,6 +348,12 @@ function newRound(){
   const sound=book().sounds[prefs.rounds[episode]%book().sounds.length]
   questions.push({type:'phonics',key:sound,choices:shuffled(book().sounds),clip:'soundtask'})
   questions.push({type:'recall',key:question[1],choices:shuffled(question.slice(1)),clip:id+'-question'})
+  if(book().order){
+    const original=book().order
+    const choices=shuffled(original)
+    if(choices.join()===original.join())choices.reverse()
+    questions.push({type:'order',key:'story',choices,placed:[],clip:'olive-order'})
+  }
   quiz={questions,index:0,wrong:[],solved:false,practice:[]}
 }
 const task=()=>quiz.questions[quiz.index]
@@ -352,7 +366,7 @@ function game(){
   const prompt=packing?'Pack the picnic':recall?book().question[0]:print?'Find the word':sounds?'Blend the sounds':'Listen and find'
   main.innerHTML=`<section class="playground">
     <div class="collection-head">${episodeButton()}<div class="quiz-progress">${questions.map((q,i)=>`<span class="${i===index?'current':''}">${i<index||i===index&&solved?pic('star'):''}</span>`).join('')}<b>${index+1} / ${questions.length}</b></div></div>
-    <div class="task ${packing?'packing':''}">
+    ${type==='order'?storyOrder():`<div class="task ${packing?'packing':''}">
       <div class="question">
         <button class="listen-again circle" data-act="ask" aria-label="Listen again">${icon('speaker',32)}</button>
         <div><h1 ${recall?'lang="en"':''}>${prompt}</h1></div>
@@ -366,7 +380,7 @@ function game(){
         </button>`).join('')}
       </div>
       <div class="feedback" role="status">${solved?`${pic('star')}<strong lang="en">${pretty(key)}</strong> <button class="pill green" data-act="advance">${index===questions.length-1?'Finish':'Next'}${icon('next',16)}</button>`:wrong.length?`<span>Try again</span>${wrong.length>1?' '+key:''}`:packing?'<span>Tap a fruit or drag it into the basket.</span>':'<span>Tap the speaker to listen again.</span>'}</div>
-    </div>
+    </div>`}
   </section>`
 }
 function ask(){
@@ -376,6 +390,7 @@ function ask(){
   b.classList.add('talking')
   const done=()=>b.classList.remove('talking')
   if(task().type==='phonics')play('soundtask',()=>blend(task().key,done,false))
+  else if(task().type==='order'&&task().placed.length)play('olive-next',done)
   else play(task().clip,done)
 }
 function record(){
@@ -434,7 +449,7 @@ function closePanel(){
 function offlineStatus(){
   if(location.protocol==='file:')return 'Offline book · All stories included'
   if(!('serviceWorker' in navigator))return 'Online reading'
-  return navigator.serviceWorker.controller?'All three stories are ready offline.':'Stay online while the books download.'
+  return navigator.serviceWorker.controller?'All seven stories are ready offline.':'Stay online while the books download.'
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>{
   if($('.stored'))$('.stored').textContent=offlineStatus()
@@ -443,27 +458,25 @@ function openPanel(name){
   stop()
   modal=name
   const settings=name==='settings', rates=[.7,.85,1,1.2]
-  const headline={shelf:'Pick a story',settings:'Reading settings',stars:'My star garden',speed:'Reading speed',end:'The end',blend:'Sound it out'}[name]
+  const headline={coach:'Read with Olive',shelf:'Pick a story',settings:'Reading settings',stars:'My star garden',speed:'Reading speed',end:'The end',blend:'Sound it out'}[name]
   let body=''
   if(name==='shelf'){
-    body=books.map((b,i)=>`<div class="shelf-item ${i===episode?'chosen':''}">
-      <button class="cover" data-act="choose" data-id="${i}">
-        ${pic('small-'+b.id+(i===2?3:0))}<span><small>Book ${i+1}</small><b>${b.title}</b><em>${b.pages.length} pages · ${b.words.length} picture words</em></span>${icon('next',20)}
-      </button>
-      <div class="leaves">${b.pages.map((p,j)=>`<button aria-label="${b.title}, page ${j+1}" data-act="jump" data-id="${i}-${j}" class="${i===episode&&j===page?'chosen-page':''}">${pic('thumb-'+b.id+j)}<b>${j+1}</b></button>`).join('')}</div>
-    </div>`).join('')
+    shelfLong=!!book().long
+    body=library()
+  }else if(name==='coach'){
+    body=coachView()
   }else if(name==='speed'||settings){
     body=`${settings?'<h3>Reading speed</h3>':''}<div class="rates">${rates.map(s=>`<button aria-pressed="${s===prefs.speed}" data-act="setrate" data-id="${s}">${s}×</button>`).join('')}</div>`
-    if(settings)body+=`<div class="setting-list">${toggle('auto','Turn pages automatically')}${toggle('questions','Ask when I turn pages')}${toggle('spots','Show picture clues')}${toggle('motion','Gentle animation')}</div>
-      <p class="note">Turn off automatic pages to read together. Tap a picture or word to hear it. The question mark gives you a turn to talk.</p>
+    if(settings)body+=`<div class="setting-list">${oliveSwitch()}${toggle('auto','Turn pages automatically')}${toggle('questions','Ask when I turn pages')}${toggle('spots','Show picture clues')}${toggle('motion','Gentle animation')}</div>
+      <p class="note">Olive pauses for puzzles and speaking practice. Tap the owl to invite her in at any time. Tap a word or picture to hear it.</p>
       <p class="note">No microphone or account needed. Progress stays in this browser.</p>
       <p class="note stored" role="status">${offlineStatus()}</p>`
   }else if(name==='stars'){
-    body=`<div class="bank">${pic('star')}<b>${prefs.awards.length}</b><small> / ${books.length*maxStars}</small></div>`+books.map((b,i)=>{
+    body=`<div class="bank">${pic('star')}<b>${prefs.awards.length}</b><small> / ${books.reduce((sum,b)=>sum+maxStars(b),0)}</small></div>`+books.map((b,i)=>{
       const count=prefs.awards.filter(id=>id.startsWith(b.id+'-')).length
       const heard=b.pages.filter((p,j)=>prefs.read.includes(b.id+j)).length
       const review=prefs.review.filter(x=>x.startsWith(b.id+'-')).map(x=>x.split('-').pop())
-      return `<section class="report"><h3>${b.title} <span>${count} / ${maxStars} ★</span></h3>
+      return `<section class="report"><h3>${b.title} <span>${count} / ${maxStars(b)} ★</span></h3>
         <p>${heard} / ${b.pages.length} pages heard · ${prefs.rounds[i]} games finished</p>
         ${review.length?'<p>Listen again</p>'+practiceList(review):''}</section>`
     }).join('')+`<p class="note">Each challenge earns one star, even if you try again. A practice word leaves the list when you get that challenge right on the first try.</p>`
@@ -501,9 +514,17 @@ function exitFull(){
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})
 }
 document.addEventListener('fullscreenchange',()=>setFull(!!document.fullscreenElement))
+function showSubtitles(){
+  const enabled=prefs.chinese===true
+  const text=$('#story-translation')
+  text.hidden=!enabled
+  text.textContent=enabled?subtitles.lines[current()[0]]:''
+  $('.subtitle-toggle').setAttribute('aria-pressed',String(enabled))
+}
 function preference(key){
   prefs[key]=!prefs[key];save()
   document.body.classList.toggle('still',!prefs.motion)
+  if(key==='chinese')return showSubtitles()
   if(panel.open){
     if(mode==='story')story()
     if(mode==='cards')cards()
@@ -598,6 +619,22 @@ document.addEventListener('click',e=>{
       if(mode===id&&id==='story')openPanel('shelf')
       else if(mode===id&&id==='game'&&task())ask()
       else go(id)
+      break
+    case 'coach':guide();break
+    case 'guess':guess(id);break
+    case 'coach-repeat':coachSpeak(id);break
+    case 'idea':giveExample();break
+    case 'keep':keepReading();break
+    case 'olive-toggle':
+      prefs.olive=!withOlive();save();syncOlive()
+      if(!prefs.olive&&modal==='coach')closePanel()
+      break
+    case 'order':orderPicture(+id);break
+    case 'shelf-tab':
+      shelfLong=id==='long'
+      panel.querySelector('.shelf-tabs').remove()
+      panel.querySelector('.shelf-list').outerHTML=library()
+      panel.scrollTop=0
       break
     case 'prev':turn(page-1);break
     case 'next':turn(page+1);break

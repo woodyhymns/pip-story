@@ -64,6 +64,7 @@ async function getFile(request,url){
 self.addEventListener('fetch',evt=>{
   const url=new URL(evt.request.url)
   url.search=''
+  url.hash=''
   if(url.href===root)url.pathname+='index.html'
   if(evt.request.method==='GET'&&urls.has(url.href))evt.respondWith(getFile(evt.request,url.href))
 })

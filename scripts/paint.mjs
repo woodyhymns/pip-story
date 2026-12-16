@@ -2,6 +2,8 @@
 import { createCanvas, Path2D } from '@napi-rs/canvas'
 import fs from 'node:fs'
 import { books } from '../src/books.mjs'
+import { spreads } from '../src/scene-data.mjs'
+import { makeCutouts } from './cutouts.mjs'
 
 let seed=123, ctx, canvas, scale, portrait=false
 function r(a=0,b=1){
@@ -502,8 +504,10 @@ function starlight(i){
 }
 
 
+const longer=makeCutouts({r,pick,group,mirror,shape,line,dot,oval,shadow,tint,daub,eye,cheeks,grin,pip,rabbit,bee,sun,cloud,stem,leaf,daisy,halo,spark,ray,inside,berries})
 function scene(id,i){
   seed=(id==='picnic'?3868:92210)+i
+  if(spreads[id])return longer.draw(id,i,spreads[id][i],portrait)
   if(id==='night')return starlight(i)
   meadow(i,id==='rain')
   if(id==='picnic'){
@@ -645,10 +649,11 @@ const stickers={
 }
 const args=process.argv.slice(2)
 if(!args.length||args.includes('story')||args.includes('portrait'))for(let b of books)for(let i=0;i<b.pages.length;i++){
-  if(!args.includes('portrait')){portrait=false;start(1200,520,1.5);scene(b.id,i);finish(b.id+i,81)}
-  portrait=true;start(980,810,1);ctx.translate(-110,150);scene(b.id,i);finish('small-'+b.id+i,81);portrait=false
+  if(args.includes('new')&&!b.long)continue
+  if(!args.includes('portrait')){portrait=false;start(1200,520,b.long?1.25:1.5);scene(b.id,i);finish(b.id+i,b.long?76:81)}
+  portrait=true;start(980,810,b.long?.9:1);ctx.translate(-110,150);scene(b.id,i);finish('small-'+b.id+i,b.long?77:81);portrait=false
 }
-if(!args.length||args.includes('icons'))for(const [name,fn] of Object.entries(stickers)){
+if(!args.length||args.includes('icons'))for(const [name,fn] of Object.entries(args.includes('new')?longer.stickers:{...stickers,...longer.stickers})){
   seed=732;start(334,334,1);group(167,167,1,0,fn)
   finish(name,85)
 }

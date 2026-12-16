@@ -1,6 +1,7 @@
 import { launch,url } from './browser.mjs'
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
+import {subtitles} from '../src/subtitles.mjs'
 import { books } from '../src/books.mjs'
 mkdirSync('qa',{recursive:true})
 const browser=await launch()
@@ -19,7 +20,7 @@ async function open(width,height,tag){
   const check=async()=>{
     let issues=await p.evaluate(()=>{
       let items=[]
-      if(/\p{Script=Han}/u.test(document.body.innerText))items.push('Non-English text')
+      if(/\p{Script=Han}/u.test(document.body.innerText.replace($('.subtitle-toggle')?.innerText||'', '')))items.push('Non-English text')
       if(document.documentElement.scrollWidth>innerWidth+1)items.push('overflow')
       for(let el of document.images)if(!el.naturalWidth&&el.complete)items.push('broken '+el.dataset.art)
       const dlg=document.querySelector('dialog[open]')
@@ -50,10 +51,11 @@ async function playback(episode){
     }
     new MutationObserver(record).observe(document.querySelector('main'),{subtree:true,attributes:true,attributeFilter:['class']})
   })
+  if(episode>=3)await p.evaluate(()=>{prefs.olive=false;prefs.speed=1.2})
   if(episode===0)await click('play')
-  else{await click('shelf');await click('choose',episode)}
+  else{await click('shelf');if(episode>=3)await click('shelf-tab','long');await click('choose',episode)}
   for(let i=0;i<books[episode].pages.length;i++){
-    await p.locator(`.dots .here[data-id="${i}"]`).waitFor({timeout:9000})
+    await p.locator(`.dots .here[data-id="${i}"]`).waitFor({timeout:15000})
     await p.waitForFunction(()=>document.querySelector('.lit'))
     await check()
     if(i===0||i===books[episode].pages.length-1)await screenshot('page'+i)
@@ -75,7 +77,7 @@ async function playback(episode){
 }
 async function games(){
   const {p,click,screenshot,check}=await open(1280,800,'game')
-  for(let ep of [0,1,2,0]){
+  for(let ep of [0,1,2,3,4,5,6,0]){
     if(ep===1)await p.setViewportSize({width:390,height:844})
     await click('go','game')
     for(let i=0;i<8;i++){
@@ -99,6 +101,15 @@ async function games(){
       if(i===0&&ep===1)await p.waitForFunction(()=>quiz.index===1)
       else await click('advance')
     }
+    if(books[ep].order){
+      const [first,second,last]=books[ep].order
+      await click('order',last)
+      assert.equal(await p.locator('.order-pictures span').count(),0)
+      await click('order',first);await screenshot('timeline'+ep)
+      await click('order',second);await click('order',last)
+      assert.equal(await p.locator('.order-pictures span').count(),3)
+      await click('advance')
+    }
     await p.waitForSelector('.result')
     await check()
     await screenshot('result'+ep)
@@ -108,11 +119,11 @@ async function games(){
     await click('another')
     await p.locator('.token').first().click()
   }
-  assert.equal(await p.locator('.stars b').innerText(),'24')
+  assert.equal(await p.locator('.stars b').innerText(),'60')
   await p.reload()
-  assert.deepEqual(await p.evaluate(()=>prefs.rounds),[2,1,1])
+  assert.deepEqual(await p.evaluate(()=>prefs.rounds),[2,1,1,1,1,1,1])
   assert.equal(await p.evaluate(()=>prefs.review.length),0)
-  assert.equal(await p.evaluate(()=>prefs.awards.length),24)
+  assert.equal(await p.evaluate(()=>prefs.awards.length),60)
   await p.close()
   console.log('Games, retries, repeated awards, review list and saved progress')
 }
@@ -227,6 +238,81 @@ async function touch(){
 }
 
 
+async function coached(){
+  const {p,click,screenshot}=await open(390,844,'coach')
+  const sub=p.locator('#story-translation')
+  assert.equal(await sub.isVisible(),false)
+  await click('shelf')
+  await click('shelf-tab','long')
+  await click('jump','6-3')
+  await p.waitForSelector('.lit')
+  const token=await p.evaluate(()=>sequence)
+  await click('toggle','chinese')
+  assert.equal(await sub.innerText(),subtitles.lines[books[6].pages[3][0]])
+  assert.equal(await p.evaluate(()=>sequence),token)
+  await p.waitForSelector('.panel-coach[open]',{timeout:13500})
+  await click('guess','mouse')
+  assert(await p.locator('.chat-line').innerText().then(t=>t.includes('nearby')))
+  await screenshot('clue')
+  await click('guess','window')
+  await p.waitForSelector('.sample')
+  await screenshot('say')
+  await p.locator('.echo button').last().click()
+  await p.waitForFunction(()=>player.getAttribute('src')===audio['olive-case3-part2']&&player.currentTime>0)
+  await click('keep')
+  await p.waitForSelector('.stage[data-page=case4]')
+  await p.reload()
+  assert.equal(await sub.innerText(),subtitles.lines[books[6].pages[4][0]])
+  await click('page',5)
+  await click('coach')
+  await click('idea')
+  assert.match(await p.locator('.sample').textContent(),/ice turned into water/)
+  await click('olive-toggle')
+  assert.equal(await p.locator('dialog[open]').count(),0)
+  await click('toggle','chinese')
+  assert.equal(await sub.isVisible(),false)
+  await p.reload()
+  assert.equal(await sub.isVisible(),false)
+  assert.equal(await p.evaluate(()=>withOlive()),false)
+  await p.close()
+  console.log('Coached prediction, specific clue, model answer, reading continuity and subtitle preferences')
+}
+async function allBooks(){
+  const {p}=await open(1280,800,'all-books')
+  for(const [width,height] of sizes){
+    await p.setViewportSize({width,height})
+    const issues=await p.evaluate(()=>{
+      const problems=[]
+      prefs.chinese=true
+      for(let i=0;i<books.length;i++){
+        episode=i
+        for(let n=0;n<book().pages.length;n++){
+          page=n;story()
+          const problemsAt=msg=>problems.push(book().id+n+' '+msg)
+          if(!$('#story-translation').innerText)problemsAt('no translation')
+          if(!$('.subtitle-toggle[aria-pressed=true]'))problemsAt('no button')
+          if(document.documentElement.scrollWidth>innerWidth+1)problemsAt('width')
+          if($('.primary').getBoundingClientRect().bottom>innerHeight+1)problemsAt('player')
+          const tutor=$('.teacher').getBoundingClientRect(),line=$('#story-translation').getBoundingClientRect()
+          if(tutor.left<line.right&&tutor.top<line.bottom-1)problemsAt('translation')
+          if(innerWidth>650||innerWidth>innerHeight){
+            if($('.options').getBoundingClientRect().left<$('.transport').getBoundingClientRect().right-1)problemsAt('options')
+          }
+          for(const light of $$('.spot i')){
+            const r=light.getBoundingClientRect()
+            if(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('.spot')!==light.parentNode)problemsAt('blocked '+light.parentNode.dataset.id)
+          }
+        }
+      }
+      return problems
+    })
+    if(issues.length)errors.push(width+'x'+height+' '+issues.join(', '))
+  }
+  await p.close()
+  console.log('All 59 pages with Chinese subtitles at nine screen sizes')
+}
+
+
 async function layouts(){
   const {p,click,check,screenshot}=await open(1280,800,'layout')
   for(let [width,height] of sizes){
@@ -253,7 +339,8 @@ async function layouts(){
   console.log('Reader, cards, game and dialog on '+sizes.length+' screen sizes')
 }
 try{
-  const finished=await Promise.allSettled([playback(0),playback(1),playback(2),games(),interactions(),layouts(),touch()])
+  const jobs=process.argv.includes('--long')?[playback(3),playback(4),playback(5),playback(6)]:process.argv.includes('--sizes')?[allBooks()]:[playback(0),playback(1),playback(2),games(),interactions(),layouts(),touch(),coached(),allBooks()]
+  const finished=await Promise.allSettled(jobs)
   for(const r of finished)if(r.status==='rejected')errors.push(r.reason.stack)
   if(errors.length)throw Error(errors.join('\n'))
   console.log('PASS')
