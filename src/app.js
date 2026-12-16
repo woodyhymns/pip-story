@@ -15,13 +15,13 @@ if(![.7,.85,1,1.2].includes(prefs.speed))prefs.speed=1
 
 
 const save=()=>{try{localStorage.setItem(storeKey,JSON.stringify(prefs))}catch{}}
-let mode='story', episode=prefs.episode, page=prefs.pages[episode], quiz=null, cardList=false
+let mode='home', episode=prefs.episode, page=prefs.pages[episode], quiz=null, cardList=false
 let modal='', full=false, toastTimer
 const book=()=>books[episode]
 const current=()=>book().pages[page]
 const last=()=>page===book().pages.length-1
 const labels={story:'Stories',cards:'Words',game:'Games'}
-const pretty=w=>w==='pip'?'Pip':w
+const pretty=w=>['pip','mia','nori','dot'].includes(w)?w[0].toUpperCase()+w.slice(1):w
 const maxStars=b=>b.order?9:8
 let phonicsWord='',collected=new Set()
 function toast(message){
@@ -207,8 +207,8 @@ function spot([key,x,y,w,h,u,v]){
 }
 function topBar(){
   header.innerHTML=`
-    <button class="logo" data-act="shelf" aria-label="Choose a story">${pic('logo')}<span>Pip <em>&amp;</em> Pals</span></button>
-    <nav>${Object.entries(labels).map(([id,text])=>`<button data-act="go" data-id="${id}" aria-current="${id===mode?'page':'false'}">${icon(id,25)}${text}</button>`).join('')}</nav>
+    <button class="logo" data-act="home" aria-label="My bookshelf">${pic('logo')}<span>Pip <em>&amp;</em> Pals</span></button>
+    <nav>${Object.entries(labels).map(([id,text])=>`<button data-act="go" data-id="${id}" aria-current="${id===(mode==='home'?intent:mode)?'page':'false'}">${icon(id,25)}${id==='story'&&mode!=='home'?'Bookshelf':text}</button>`).join('')}</nav>
     <div class="tools">
       <button data-act="stars" class="stars" aria-label="My stars. ${prefs.awards.length} collected">${pic('star')}<b>${prefs.awards.length}</b></button>
       <button data-act="settings" aria-label="Reading settings" class="circle settings">${icon('settings',24)}</button>
@@ -221,7 +221,7 @@ function toggle(id,text){
   return `<button class="switch" role="switch" aria-checked="${prefs[id]}" data-act="toggle" data-id="${id}">${text}<i></i></button>`
 }
 function progress(){
-  return `<div class="progress"><div class="dots">${book().pages.map((p,i)=>`<button data-act="page" data-id="${i}" class="${i<page?'past':i===page?'here':''}" aria-label="Page ${i+1}" aria-current="${page===i?'step':'false'}">${i===page?pic('logo'):'<i></i>'}</button>`).join('')}</div><b>${page+1}<span> / ${book().pages.length}</span></b></div>`
+  return `<div class="progress"><div class="dots">${book().pages.map((p,i)=>`<button data-act="page" data-id="${i}" class="${i<page?'past':i===page?'here':''}" aria-label="Page ${i+1}" aria-current="${page===i?'step':'false'}">${i===page?pic(['dot','kite','shell'].includes(book().id)?book().stamp:'logo'):'<i></i>'}</button>`).join('')}</div><b>${page+1}<span> / ${book().pages.length}</span></b></div>`
 }
 function story(){
   const id=book().id+page,[en,key,prompt]=current()
@@ -230,7 +230,7 @@ function story(){
   if(episode===0||(episode===1&&page===0))spots.push(['sun',961,98,140,143])
   const words=en.split(' ').map((token,i)=>{
     const w=word(token)
-    const cls=w===key?'focus '+key:['red','yellow'].includes(w)?w:''
+    const cls=w===key?'focus':''
     return `<button data-act="word" data-id="${w}" class="token ${cls}">${token}</button>`
   }).join(' ')
   main.innerHTML=`<section class="reader ${book().long?'long-read':''}" aria-label="${book().title}">
@@ -291,11 +291,12 @@ function turn(i,listen=true){
   if(listen)read()
 }
 function render(){
-  document.title='Pip & Pals · '+book().title
+  document.title='Pip & Pals · '+(mode==='home'?'My Bookshelf':book().title)
   document.body.dataset.mode=mode
-  document.body.dataset.theme=book().theme
+  document.body.dataset.theme=mode==='home'?'shelf':book().theme
   topBar()
   document.body.classList.toggle('still',!prefs.motion)
+  if(mode==='home')home()
   if(mode==='story')story()
   if(mode==='cards')cards()
   if(mode==='game')game()
@@ -449,7 +450,7 @@ function closePanel(){
 function offlineStatus(){
   if(location.protocol==='file:')return 'Offline book · All stories included'
   if(!('serviceWorker' in navigator))return 'Online reading'
-  return navigator.serviceWorker.controller?'All seven stories are ready offline.':'Stay online while the books download.'
+  return navigator.serviceWorker.controller?'All stories are ready offline.':'Stay online while the books download.'
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>{
   if($('.stored'))$('.stored').textContent=offlineStatus()
@@ -498,7 +499,10 @@ function selectBook(i,at=0,explicit=false){
   stop()
   if(panel.open){panel.close();modal=''}
   episode=i;prefs.episode=i;page=at
-  if(mode==='story'||explicit)prefs.pages[i]=at
+  if(mode==='story'||explicit){
+    prefs.pages[i]=at
+    if(!location.hash)history.pushState(null,'','#'+book().id+(at?'/'+(at+1):''))
+  }
   else page=prefs.pages[i]
   save()
   go(explicit?'story':mode)
@@ -614,7 +618,12 @@ document.addEventListener('click',e=>{
   if(!b||b.disabled)return
   const {act,id}=b.dataset
   switch(act){
+    case 'home':showShelf('story',mode!=='home');break
+    case 'open-book':chooseVolume(id);break
+    case 'filter':filterShelf(id);break
     case 'go':
+      if(b.closest('nav')&&mode==='home'){showShelf(id);break}
+      if(b.closest('nav')&&id==='story'){showShelf('story',true);break}
       if(panel.open){panel.close();modal=''}
       if(mode===id&&id==='story')openPanel('shelf')
       else if(mode===id&&id==='game'&&task())ask()
@@ -701,5 +710,5 @@ function followLink(){
   render()
   return true
 }
-window.addEventListener('hashchange',followLink)
+window.addEventListener('hashchange',()=>{if(!followLink())showShelf('story',true)})
 if(!followLink())render()

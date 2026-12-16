@@ -1,0 +1,10 @@
+.ink-well{width:100%;height:100%;background:#fcecd3;display:grid;grid-template-rows:auto 1fr auto;gap:15px;padding:clamp(15px,3vw,32px);border-radius:26px;container-type:inline-size;color:#442d49}
+.ink-hint{display:grid;gap:3px;text-align:center;font-size:clamp(15px,3cqw,20px)}
+.ink-hint strong{font-size:clamp(24px,5cqw,42px);line-height:1.08}
+.ink-page{position:relative;border:9px solid #fffbef;box-shadow:0 3px 19px #3e201a25;rotate:-1deg;overflow:hidden;isolation:isolate;width:min(97%,850px);margin:7px auto 5px}
+.ink-page canvas,.ink-page picture,.ink-page img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ink-page canvas{touch-action:none;cursor:crosshair}
+.ink-actions{display:flex;justify-content:center;gap:11px;align-items:center}
+.ink-actions button{border-radius:30px;background:#fffbf0;color:#512d4b;padding:12px 23px;box-shadow:0 4px #e1cfb6;font-size:18px}
+.ink-actions button:not(.paint-over){background:#512d4b;color:#fffdf1;box-shadow:0 4px #301d2f}
+@container(max-width:500px){.ink-actions button{padding:11px;font-size:15px}.ink-page{margin:0 auto}.ink-actions button:first-child,.ink-actions .paint-over{flex:none}}

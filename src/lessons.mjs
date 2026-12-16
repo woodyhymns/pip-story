@@ -51,10 +51,36 @@ export const lessons={
       ['sun','Yes. Use matching plates and equal stars. Change only the sunlight.'],['plate','Different plates might warm up differently. Let’s keep the plates the same.'],
       'One star is in the sun. The other is in the shade.'],
     [8,'Tell me your evidence. Try starting with, I know the ice melted because...',null,null,'I know the ice melted because the puddle grew as the star got smaller.']
+  ],
+  kite:[
+    [3,'Look at that ribbon. If a breeze came along, what would it move most easily?',
+      ['ribbon','A light ribbon can flutter even in a gentle breeze.'],['rock','That rock is heavy. Which one is lighter?'],
+      'The ribbon will move because it is light.'],
+    [5,'How do you know the wind is blowing? Give me two clues.',null,null,'The grass is bending and the flag is flapping.'],
+    [7,'Can you tell me how to spot something invisible?',null,null,'I can see what the wind moves.']
+  ],
+  shell:[
+    [2,'Take me back to the beginning. Where did Nori first see the shell?',
+      ['coral','Right between two pink corals. Now it is somewhere else!'],['plant','That is where it was at lunchtime. Think back to the pink shapes.'],
+      'First it was by the coral. Then it moved.'],
+    [4,'The shell is moving, but the leaf is still. What is your theory?',null,null,'Maybe something is hiding inside the shell.'],
+    [6,'Two eyes and a pair of claws. Which animal fits both clues?',
+      ['crab','Yes, a crab has claws. What a clever way to carry a house!'],['octopus','Nori has eight soft arms. Look for a pair of hard pincers.'],
+      'I think it is a crab because I can see claws.']
+  ],
+  dot:[
+    [2,'Let’s read the pictures like a map. Which clue comes first?',
+      ['bridge','The bridge comes first. The clock is next.'],['moon','The moon is the last picture. Start on the left.'],
+      'First the bridge, then the clock, then the moon.'],
+    [5,'Both towers have golden roofs. Which detail tells Dot where to go?',
+      ['clock','The clock matches the middle picture on the label.'],['bell','A bell can tell us the time too. What did the picture show?'],
+      'I would follow the clock because it matches the label.'],
+    [8,'The train crossed the same bridge as Dot. What might be waiting at the end?',null,null,'Maybe the train will stop at a little blue door.']
   ]
 }
 // Each split is a natural place to pause, with its own spoken recording.
 const cuts={
+  kite3:[4],kite5:[4],kite7:[3],shell2:[6],shell4:[3],shell6:[6],dot2:[3,6],dot5:[5],dot8:[5],
   picnic2:[3],picnic4:[2,6],rain1:[3],rain3:[3],night2:[2,5],night5:[4],
   hat2:[3],hat4:[3,6],hat7:[2,5],beat3:[4],beat5:[5],beat7:[4,8],
   seed2:[3,5],seed4:[4],seed8:[5],case3:[4,7],case5:[3,9],case6:[6],case8:[5,9]

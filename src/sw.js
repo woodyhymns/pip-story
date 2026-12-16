@@ -65,6 +65,7 @@ self.addEventListener('fetch',evt=>{
   const url=new URL(evt.request.url)
   url.search=''
   url.hash=''
-  if(url.href===root)url.pathname+='index.html'
+  if(url.href===root+'bookshelf.html')url.pathname=url.pathname.slice(0,-'bookshelf.html'.length)
+  if(url.href===root||url.href===root+'studio/')url.pathname+='index.html'
   if(evt.request.method==='GET'&&urls.has(url.href))evt.respondWith(getFile(evt.request,url.href))
 })

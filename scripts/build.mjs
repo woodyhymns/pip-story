@@ -20,12 +20,13 @@ for(const [id,phrase] of Object.entries({...scripts(),...coachLines})){
 for(const [w,pieces] of Object.entries(blends)){
   assert.equal(pieces.join(''),w)
   assert(clips[w],w)
-  for(const ph of pieces)clips['sound-'+ph]='assets/sounds/'+ph+'.mp3'
+  for(const ph of pieces)clips['sound-'+ph]='assets/sounds/'+({ll:'l',ck:'c'}[ph]||ph)+'.mp3'
 }
 const imageDir='assets/art/'
 const images=Object.fromEntries(readdirSync(imageDir).filter(f=>f.endsWith('.webp')).map(f=>[f.slice(0,-5),imageDir+f]))
 mkdirSync('work/thumbs',{recursive:true})
 for(const b of books){
+  assert(images['cover-'+b.id],b.id+' needs a cover')
   for(const w of [...b.words,...b.question.slice(1)])assert(images[w]&&clips[w],w)
   assert(lessons[b.id]?.length)
   for(const [i,,yes,no] of lessons[b.id]){
@@ -52,11 +53,11 @@ for(const b of books){
     images['thumb-'+id]=thumb
   }
 }
-const app=['books.mjs','scene-data.mjs','lessons.mjs','icons.js','activities.js','coaching.js','app.js'].map(f=>read('src/'+f).replace(/^export /gm,'')).join('\n')
+const app=['books.mjs','scene-data.mjs','lessons.mjs','icons.js','bookshelf.js','activities.js','coaching.js','app.js'].map(f=>read('src/'+f).replace(/^export /gm,'')).join('\n')
 const fontLicense=['OFL.txt','Fredoka-OFL.txt'].map(f=>read('assets/fonts/'+f)).join('\n')
 const manifest={
   id:'./',start_url:'./',scope:'./',name:'Pip & Pals',short_name:'Pip & Pals',lang:'en',
-  description:'Listen to Pip’s stories, explore picture words and play sound games.',
+  description:'Explore the bookshelf, hear stories and play word games.',
   display:'standalone',theme_color:'#fff9e9',background_color:'#fff9e9',
   icons:[192,512].map(n=>({src:'icon-'+n+'.png',sizes:n+'x'+n,type:'image/png'}))
 }
@@ -78,7 +79,7 @@ for(const offline of [true,false]){
   const art=Object.fromEntries(Object.entries(images).map(([k,p])=>[k,asset(offline,p,'image/webp','art/'+k+'.webp')]))
   const audio=Object.fromEntries(Object.entries(clips).map(([k,p])=>[k,asset(offline||instant.has(k)||k.startsWith('sound-'),p,'audio/mpeg','audio/'+k+'.mp3')]))
   const font=name=>asset(offline,'assets/fonts/'+name+'.woff2','font/woff2','fonts/'+name+'.woff2')
-  const css=read('src/style.css').replace('__FONT__',font('andika')).replace('__TITLE__',font('fredoka')).replace('__GRAIN__',art.grain).replace('__LEFT__',art.left).replace('__RIGHT__',art.right)
+  const css=read('src/style.css').replace('__FONT__',font('andika')).replace('__TITLE__',font('fredoka')).replace('__GRAIN__',art.grain).replace('__LEFT__',art.left).replace('__RIGHT__',art.right).replace('__PLANK__',art.plank)
   const payload='const {audio,art,times,subtitles}='+JSON.stringify({audio,art,times,subtitles})+';'
   new Function(payload+'\n'+app)
   const html=read('src/frame.html').replace('__CSS__',()=>css).replace('__ICON__',art.logo).replace('__APP__',()=>app)
@@ -90,6 +91,17 @@ for(const offline of [true,false]){
   writeFileSync(offline?'index.html':'dist/index.html',output)
   console.log(offline?'Offline':'Web',Math.round(Buffer.byteLength(output)/1024)+' KiB')
 }
+// A direct entry point also works for returning readers with an older cached homepage.
+copyFileSync('dist/index.html','dist/bookshelf.html')
+// The optional experiment gallery is kept out of the child-facing UI.
+const variants=['paint','echo','tidepool','lanterns','machine']
+const contents=ext=>variants.map(key=>read('studio/'+key+'.'+ext)).join('\n')
+const gallery=read('studio/index.html')
+  .replace('__SKETCH_CSS__',()=>contents('css')).replace('__SKETCH_JS__',()=>contents('js'))
+  .replace('__BOOKS__',()=>JSON.stringify(books.map(({id,title,stamp})=>({id,title,stamp}))))
+mkdirSync('dist/studio',{recursive:true})
+writeFileSync('dist/studio/index.html',gallery)
+resources.add('studio/index.html')
 const hash=createHash('sha256').update(read('src/sw.js'))
 for(const f of resources)if(f!=='./')hash.update(f).update(readFileSync('dist/'+f))
 const rev=hash.digest('hex').slice(0,12)

@@ -5,15 +5,19 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "npm run build && node scripts/test.mjs && node scripts/test.mjs --long",
+    "test": "npm run build && node scripts/test.mjs && node scripts/test.mjs --long && node scripts/test.mjs --new",
     "serve": "node scripts/serve.mjs",
     "art": "node scripts/paint.mjs",
     "audio": "node scripts/audio.mjs",
-    "test:web": "node scripts/web-test.mjs"
+    "test:web": "node scripts/web-test.mjs",
+    "test:studio": "node scripts/test-studio.mjs"
   },
   "devDependencies": {
     "@fontsource/andika": "^5.3.1",
+    "@fontsource/bree-serif": "^5.3.1",
+    "@fontsource/chewy": "^5.3.1",
     "@fontsource/fredoka": "^5.3.1",
+    "@fontsource/lilita-one": "^5.3.1",
     "@napi-rs/canvas": "^1.2.1",
     "msedge-tts": "^2.1.1",
     "playwright-core": "^1.66.0"

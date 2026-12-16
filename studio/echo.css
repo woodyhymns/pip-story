@@ -1,0 +1,19 @@
+.sound-woods{position:relative;isolation:isolate;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;padding:4vh 12px 20px;overflow:hidden;border-radius:26px;background:radial-gradient(ellipse at 50% 62%,#91c767,#4f9a66 63%,#155858);color:#fffbe2;container-type:size}
+.forest-back{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 22% 42% at 0% 10%,#134e4280 99%,transparent),radial-gradient(ellipse 17% 70% at 100% 55%,#1c664c 99%,transparent),radial-gradient(ellipse 64% 54% at 20% 126%,#276747 99%,transparent),radial-gradient(ellipse 46% 38% at 90% 110%,#134d42 99%,transparent)}
+.sound-woods h2{font-size:clamp(24px,6cqh,44px);margin:0;text-align:center;line-height:1.14}
+.whisper{padding-top:7px;font-size:clamp(16px,3cqh,22px);text-align:center;color:#fff1bd}
+.songbird{position:relative;flex:1;display:grid;justify-items:center;align-items:end;background:none;min-height:0;margin:12px 0 4px}
+.songbird svg{width:min(72cqw,46cqh);height:100%;position:absolute;bottom:8px}
+.songbird b{padding:7px 19px;z-index:1;border-radius:24px;background:#fffadf;box-shadow:0 4px #215948;font-size:16px;color:#164339;font-weight:600}
+.songbird .chirp{opacity:0}
+.songbird.sing .chirp{opacity:1;animation:call .45s ease-in-out infinite alternate}
+@keyframes call{to{translate:6px -3px;opacity:.4}}
+.echo-answers{height:33cqh;width:100%;display:flex;gap:3%;justify-content:center;align-items:center}
+.twig{position:relative;display:grid;place-items:center;width:min(26%,22cqh);aspect-ratio:1;border-radius:52% 47% 49% 46%;background:#fff6d8;box-shadow:0 5px #b8c486,0 14px 19px #21461b3d}
+.twig img{width:80%;height:80%;position:absolute;object-fit:contain}
+.twig:disabled{opacity:.35}
+.twig-0{rotate:-9deg;translate:0 -11%}.twig-2{rotate:9deg;translate:0 -11%}
+.echo-next{color:#fff6d1;background:#1f5638;padding:9px 22px;border-radius:24px;font-size:17px}
+.found-story{display:flex;align-items:center;max-width:90%;background:#fff3ca;color:#164339;font-size:clamp(18px,3.2cqw,28px);padding:14px 23px;gap:22px;border-radius:24px}
+.found-story img{width:min(23cqw,15cqh);rotate:-6deg;border-radius:5px;box-shadow:0 5px 12px #0003}
+@container(max-width:570px){.sound-woods h2{font-size:28px}.whisper{font-size:16px}.songbird svg{width:min(84cqw,42cqh)}.echo-answers{height:30cqh}}

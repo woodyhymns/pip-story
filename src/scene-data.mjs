@@ -1,6 +1,40 @@
 // Each row is a paper cutout, its center, scale and optional rotation.
 // The same coordinates place the touch targets on both versions of a spread.
 export const spreads={
+  kite:[
+    [['mia',425,258,1.06],['kite',787,211,1.07,13]],
+    [['kite',359,369,.56,-49],['run',762,270,1.03,7]],
+    [['think',501,262,1.17],['kite',829,332,.63,42]],
+    [['mia',381,263,1.03],['gate',768,310,1.1],['ribbon',737,272,.9]],
+    [['think',361,285,.91],['bubble',588,212,.57],['hill',858,300,.79]],
+    [['mia',404,264,.95],['flag',791,223,1.05],['grass',674,365,.49,30]],
+    [['run',442,286,.84],['kite',770,175,.89,16]],
+    [['mia',337,335,.62],['kite',702,177,1.12,16]]
+  ],
+  shell:[
+    [['nori',500,250,1.13,-4],['stone',764,389,.7],['stone',914,360,.51]],
+    [['coral',360,283,.96],['coral',844,286,.99],['shell',602,316,.86]],
+    [['nori',372,224,.81],['plant',836,244,1.32,3],['shell',727,349,.75,-7]],
+    [['nori',398,226,.92,7],['leaf',676,365,.42,-8],['shell',847,298,.77]],
+    [['rock',944,313,1],['leaf',366,367,.54,-8],['shell',694,308,1]],
+    [['nori',384,218,.81,-11],['rock',423,358,1.32],['shell',831,325,.79]],
+    [['peek',608,270,1.3]],
+    [['nori',393,232,.9,-4],['crab',805,287,.99,-6]],
+    [['nori',337,241,.71],['shell',568,318,.96],['crab',866,322,.66]]
+  ],
+  dot:[
+    [['robot',429,255,1.04],['parcel',793,333,.84,6]],
+    [['robot',356,232,.9,-5],['parcel',746,286,1.07]],
+    [['label',620,263,1.25]],
+    [['bridge',604,333,1.69],['robot',491,165,.56,5]],
+    [['robot',323,325,.51],['belfry',574,244,.95],['tower',844,248,.95]],
+    [['belfry',387,285,1.02],['tower',813,285,1.02]],
+    [['robot',392,296,.73],['blueDoor',782,244,1.07]],
+    [['robot',320,267,.8],['girl',854,255,.98],['parcel',617,358,.6],['train',638,228,.47]],
+    [['tower',838,233,.9],['bridge',473,355,1.52],['train',497,201,.71]],
+    [['blueDoor',708,282,.83],['robot',449,317,.69],['train',882,395,.4]]
+  ],
+
   hat:[
     [['pip',373,292,.69],['redHat',745,247,.94]],
     [['gasp',345,291,.67],['rabbit',574,258,.8],['hat',835,137,.75,31]],
@@ -50,6 +84,7 @@ export const spreads={
   ]
 }
 export const objectNames={
+  think:'mia',run:'mia',nori:'octopus',peek:'claws',blueDoor:'moon',belfry:'bell',tower:'clock',stone:'rock',
   laugh:'pip',gasp:'pip',granny:'grandma',redHat:'hat',surprise:'hat',bunny:'rabbit',float:'hat',ride:'mouse',
   worried:'mouse',wave:'mouse',sing:'frog',cover:'frog',sticks:'stick',can:'water',roots:'seed',bud:'plant',
   tray:'ice',latch:'window',pitcher:'water',pocket:'pocket'
@@ -72,6 +107,6 @@ export function spreadSpots(id){
   const first=pair[0]
   const second=pair.find(el=>Math.abs(el[1]-first[1])>160&&el[0]!==first[0])
   if(first)first.push(74,first[0]==='window'?22:62)
-  if(second)second.push(36,70)
+  if(second)second.push(second[0]==='plant'?68:36,70)
   return items
 }

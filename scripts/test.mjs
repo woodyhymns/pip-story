@@ -52,8 +52,7 @@ async function playback(episode){
     new MutationObserver(record).observe(document.querySelector('main'),{subtree:true,attributes:true,attributeFilter:['class']})
   })
   if(episode>=3)await p.evaluate(()=>{prefs.olive=false;prefs.speed=1.2})
-  if(episode===0)await click('play')
-  else{await click('shelf');if(episode>=3)await click('shelf-tab','long');await click('choose',episode)}
+  await click('open-book',books[episode].id)
   for(let i=0;i<books[episode].pages.length;i++){
     await p.locator(`.dots .here[data-id="${i}"]`).waitFor({timeout:15000})
     await p.waitForFunction(()=>document.querySelector('.lit'))
@@ -77,7 +76,8 @@ async function playback(episode){
 }
 async function games(){
   const {p,click,screenshot,check}=await open(1280,800,'game')
-  for(let ep of [0,1,2,3,4,5,6,0]){
+  await click('open-book','picnic')
+  for(let ep of [...books.keys(),0]){
     if(ep===1)await p.setViewportSize({width:390,height:844})
     await click('go','game')
     for(let i=0;i<8;i++){
@@ -119,18 +119,18 @@ async function games(){
     await click('another')
     await p.locator('.token').first().click()
   }
-  assert.equal(await p.locator('.stars b').innerText(),'60')
+  assert.equal(await p.locator('.stars b').innerText(),'87')
   await p.reload()
-  assert.deepEqual(await p.evaluate(()=>prefs.rounds),[2,1,1,1,1,1,1])
+  assert.deepEqual(await p.evaluate(()=>prefs.rounds),[2,1,1,1,1,1,1,1,1,1])
   assert.equal(await p.evaluate(()=>prefs.review.length),0)
-  assert.equal(await p.evaluate(()=>prefs.awards.length),60)
+  assert.equal(await p.evaluate(()=>prefs.awards.length),87)
   await p.close()
   console.log('Games, retries, repeated awards, review list and saved progress')
 }
 async function interactions(){
   const {p,click,screenshot,check}=await open(1280,800,'interaction')
   await screenshot('open')
-  await click('play')
+  await click('open-book','picnic')
   await p.waitForSelector('.token.lit')
   await click('play')
   assert(await p.evaluate(()=>paused&&player.paused))
@@ -187,7 +187,7 @@ async function touch(){
   }
   p.on('pageerror',e=>errors.push(e.message))
   p.setDefaultTimeout(4500)
-  await p.goto(url)
+  await p.goto(url+'#picnic')
   await p.locator('.spot[data-id=apple]').tap()
   await p.waitForSelector('.bubble')
   await swipe(275,285,85,290)
@@ -206,6 +206,7 @@ async function touch(){
   await p.locator('.choice[data-id='+second+']').tap()
   await p.waitForSelector('.packed')
   await p.locator('nav [data-id=story]').tap()
+  await p.locator('[data-act=open-book][data-id=picnic]').tap()
   await p.locator('.dots [data-id="2"]').tap()
   for(const w of ['three','two','one'])await p.locator('.spot[data-id='+w+']').tap()
   assert.equal(await p.locator('.counted').count(),3)
@@ -219,6 +220,7 @@ async function touch(){
   assert.deepEqual((await p.evaluate(()=>window.spoken)).slice(-5),['sound-s','sound-t','sound-o','sound-p','stop'])
   await p.locator('.close').tap()
   await p.locator('nav [data-id=story]').tap()
+  await p.locator('[data-act=open-book][data-id=picnic]').tap()
   await p.locator('.episode').tap()
   await p.locator('[data-act=jump][data-id="1-5"]').tap()
   const picture=await p.locator('.scene').boundingBox()
@@ -240,6 +242,7 @@ async function touch(){
 
 async function coached(){
   const {p,click,screenshot}=await open(390,844,'coach')
+  await click('open-book','picnic')
   const sub=p.locator('#story-translation')
   assert.equal(await sub.isVisible(),false)
   await click('shelf')
@@ -283,7 +286,7 @@ async function allBooks(){
     await p.setViewportSize({width,height})
     const issues=await p.evaluate(()=>{
       const problems=[]
-      prefs.chinese=true
+      mode='story';document.body.dataset.mode='story';prefs.chinese=true
       for(let i=0;i<books.length;i++){
         episode=i
         for(let n=0;n<book().pages.length;n++){
@@ -309,16 +312,60 @@ async function allBooks(){
     if(issues.length)errors.push(width+'x'+height+' '+issues.join(', '))
   }
   await p.close()
-  console.log('All 59 pages with Chinese subtitles at nine screen sizes')
+  console.log('All pages with optional subtitles at nine screen sizes')
 }
 
+
+async function shelf(){
+  const {p,click,screenshot,check}=await open(1280,800,'shelf')
+  await check()
+  await screenshot('default')
+  for(const [id,expected] of [['short',3],['long',7],['all',10]]){
+    await click('filter',id)
+    assert.equal(await p.locator('.volume').count(),expected)
+  }
+  for(const [width,height] of sizes){
+    await p.setViewportSize({width,height})
+    await p.waitForTimeout(110)
+    await check()
+    const broken=await p.evaluate(()=>[...document.querySelectorAll('.volume img')].some(el=>!el.naturalWidth||el.width<80))
+    assert.equal(broken,false)
+    if(width===390)await screenshot('phone')
+  }
+  await click('open-book','shell')
+  await click('page',2)
+  await click('home')
+  await p.reload()
+  assert.match(await p.title(),/Bookshelf/)
+  assert.equal(await p.locator('[data-id=shell] .ribbon-marker').innerText(),'3')
+  await click('open-book','shell')
+  await p.waitForSelector('[data-page=shell2]')
+  await p.goBack()
+  await p.waitForSelector('.volume')
+  await click('open-book','kite')
+  await click('page',4)
+  await click('point','bubble')
+  await click('voice')
+  assert.equal(await p.locator('.token[data-id=bubble]').innerText(),'bubble')
+  await click('home')
+  await click('go','cards');await click('open-book','kite')
+  await p.waitForSelector('.flash[data-id=kite]')
+  await click('go','story')
+  await click('go','game');await click('open-book','dot')
+  await p.waitForSelector('.playground')
+  assert.equal(await p.evaluate(()=>book().id),'dot')
+  await p.close()
+  console.log('Home, filters, cover art, resume ribbons, browser back, words and games')
+}
 
 async function layouts(){
   const {p,click,check,screenshot}=await open(1280,800,'layout')
   for(let [width,height] of sizes){
     await p.setViewportSize({width,height})
     await p.waitForTimeout(80)
+    await p.evaluate(()=>window.scrollTo(0,0))
     await check()
+    await click('open-book','picnic')
     for(const name of ['settings','stars','speed']){
       await click(name);await check()
       const box=await p.locator('dialog').boundingBox()
@@ -332,14 +379,16 @@ async function layouts(){
     if(width===390)await screenshot('mobile-cards')
     await click('go','game');await check()
     await click('go','story')
+    await click('open-book','picnic')
     await p.evaluate(()=>{for(let i=0;i<5;i++)turn(i%2,false);turn(0,false)})
     await check()
+    await click('home')
   }
   await p.close()
   console.log('Reader, cards, game and dialog on '+sizes.length+' screen sizes')
 }
 try{
-  const jobs=process.argv.includes('--long')?[playback(3),playback(4),playback(5),playback(6)]:process.argv.includes('--sizes')?[allBooks()]:[playback(0),playback(1),playback(2),games(),interactions(),layouts(),touch(),coached(),allBooks()]
+  const jobs=process.argv.includes('--new')?[playback(7),playback(8),playback(9)]:process.argv.includes('--long')?[playback(3),playback(4),playback(5),playback(6)]:process.argv.includes('--sizes')?[allBooks()]:[playback(0),playback(1),playback(2),games(),interactions(),layouts(),touch(),coached(),allBooks(),shelf()]
   const finished=await Promise.allSettled(jobs)
   for(const r of finished)if(r.status==='rejected')errors.push(r.reason.stack)
   if(errors.length)throw Error(errors.join('\n'))

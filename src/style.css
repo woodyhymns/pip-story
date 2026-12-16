@@ -56,9 +56,9 @@ main{width:var(--page);margin:0 auto}
 .sentence{font-size:clamp(32px,4.94svh,48px);line-height:1.36;letter-spacing:.25px;color:#303c2a}
 .token{position:relative;display:inline;font:inherit;letter-spacing:inherit;border-radius:12px;white-space:nowrap;isolation:isolate}
 .token.focus{color:#539032}
-.token.pear,.token.yellow,.token.sun{color:#d68a13}
-.token.rain,.token.blueberries{color:#416cb2}
-.token.red,.token.apple{color:#e54c33}
+.token[data-id=pear],.token[data-id=yellow],.token[data-id=sun]{color:#d68a13}
+.token[data-id=rain],.token[data-id=blueberries]{color:#416cb2}
+.token[data-id=red],.token[data-id=apple]{color:#e54c33}
 .token.focus:after{position:absolute;content:"";inset:auto 0 1px -2px;height:.15em;background:currentColor;opacity:.42;z-index:-1;transform:rotate(-1.6deg);border-radius:68% 35% 56% 38%;clip-path:polygon(0 30%,18% 24%,73% 5%,100% 37%,97% 64%,67% 74%,10% 90%,1% 83%)}
 .token.lit,.token.talking{background:#ffea86;box-shadow:0 0 0 4px #ffea86;transform:translateY(-3px) scale(1.025);color:#334221}
 .lines p{font-weight:500;letter-spacing:1px;color:#787868;font-size:clamp(17px,2.3svh,22px);margin-top:7px;line-height:1.5}
@@ -967,4 +967,83 @@ body[data-theme=frost] .focus{color:#2874b5}
   .say-back{margin:14px 0}
   .chat-line .speaking-owl{width:55px}
   .echo{margin-top:11px}
+}
+
+/* The shelf is the starting point, including after returning from another book. */
+body[data-mode=home] main{width:min(92vw,1240px,144svh)}
+body[data-mode=home] header{width:min(92vw,1240px,144svh)}
+body[data-mode=home] .paper:after{background-size:clamp(76px,10vw,164px) auto}
+.library{position:relative;margin:0 auto;padding-bottom:6svh}
+.shelf-heading,.shelf-heading h1,.filter-bar,.book-row{display:flex;align-items:center}
+.shelf-heading{justify-content:space-between;margin:clamp(15px,2.4svh,30px) 2.9% clamp(27px,4.25svh,52px);gap:18px}
+.shelf-heading h1{color:#355a33;font:600 clamp(32px,3.1vw,46px)/1.12 Fredoka,system-ui,sans-serif;letter-spacing:-.6px;gap:7px}
+.shelf-heading h1 svg{align-self:flex-start;translate:0 -15%;width:.84em;height:.84em}
+.filter-bar{gap:4px;background:#f1e6cc;border:1px solid #ecdfbf;padding:4px;border-radius:999px}
+.filter-bar button{color:#746345;white-space:nowrap;padding:0 clamp(13px,1.45vw,25px);height:clamp(34px,4.65svh,46px);border-radius:999px;font:600 clamp(15px,1.3vw,18px) Fredoka}
+.filter-bar [aria-pressed=true]{background:#fffefa;color:#3b7132;box-shadow:0 2px 3px #8662243b}
+.wood-row{position:relative;isolation:isolate;--plank-height:clamp(27px,3vw,43px)}
+.wood-row+.wood-row{margin-top:clamp(33px,5.7svh,68px)}
+.book-row{justify-content:center;gap:4.15%;align-items:flex-end}
+.board{position:relative;height:var(--plank-height);width:100%;z-index:-1;margin-top:calc(-.32 * var(--plank-height));filter:drop-shadow(0 4px 1px #64391128) drop-shadow(0 12px 9px #8b5b2029)}
+.board:before{content:'';position:absolute;inset:0;background:#daa05e url(__PLANK__) center center / 100% 100%;border-radius:4px 4px 8px 8px;box-shadow:inset 0 -3px 0 #ad642b96;clip-path:polygon(1.7% 0,98.3% 0,100% 42%,100% 100%,0 100%,0 42%)}
+.board:after{content:'';position:absolute;top:44%;left:0;right:0;height:7%;border-radius:6px;background:#ffe1acb0}
+button.volume{position:relative;isolation:isolate;width:15.85%;border-radius:3% 6% 6% 3%;aspect-ratio:460/588;display:block;color:var(--ink);transform-origin:bottom center;transition:transform .25s ease-out}
+.volume:before{content:'';position:absolute;left:-5%;right:-5%;height:4.5%;bottom:-2.4%;z-index:-1;border-radius:50%;background:#5b331bb8;filter:blur(5px)}
+.volume:after{content:'';position:absolute;inset:2% -1.3% -.3% 3.5%;background:repeating-linear-gradient(to right,#e6d3ad 0px,#fff7e4 1.7px,#fff6de 2.5px);border:1px solid #a5643e70;border-bottom:3px solid #7f4524a3;box-shadow:3px 3px 2px #65320e2e,5px 6px 9px #64370e1b;border-radius:0 4% 4% 2%;z-index:-1}
+.binding,.binding>img,.binding:after{position:absolute;inset:0;height:100%;width:100%;border-radius:3.3% 4.7% 4.7% 3.3% / 2.7% 3.7% 3.7% 2.7%}
+.binding{display:block;box-shadow:0 2px 1px #65351d6b,0 7px 13px #61371429,4px 0 11px #61371417}
+.binding>img{object-fit:cover}
+.binding:after{content:'';background:linear-gradient(90deg,#2b160c56 0%,#ffffff54 1.5%,#ffffff0c 4%,#24120840 5.4%,#ffffff42 6.1%,#ffffff00 9%,#ffffff00 97%,#ffffff16 98%,#3d140522);box-shadow:inset 0 2px 1px #fff9,inset 0 -3px 2px #5d351e3e,inset 0 0 0 1px #62270923}
+.ribbon-marker,.done-mark{position:absolute;display:flex;align-items:center;justify-content:center;z-index:2;top:-2px;right:6%;width:17%;height:19%;font:600 clamp(14px,1.42vw,21px) Fredoka;color:white}
+.ribbon-marker{background:#c63720;text-shadow:0 1px #871e18;padding-bottom:5%;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+.done-mark{top:3%;height:auto;aspect-ratio:1;box-shadow:0 2px 3px #70481855;background:#4f903b;border-radius:50%;border:2px solid #fffde3}
+.done-mark svg{width:66%}
+@media(hover:hover){
+  .shelves button.volume:hover{translate:none;filter:none;transform:translateY(-8px) rotate(-1.5deg) scale(1.03)}
+  .shelves button.volume:active{transform:translateY(-2px) scale(.985)}
+}
+@media(orientation:landscape) and (max-height:700px){
+  body[data-mode=home] main,body[data-mode=home] header{width:min(92vw,1040px)}
+  body[data-mode=home] header{min-height:62px}
+  .shelf-heading{margin:14px 2% 27px}
+  .wood-row+.wood-row{margin-top:38px}
+}
+@media(max-width:940px){
+  .filter-bar button{font-size:15px;padding-inline:12px}
+  .shelf-heading h1{font-size:31px}
+}
+@media(min-width:761px) and (orientation:portrait){
+  .book-row{gap:2.55%}
+  .volume:is(button){width:17%}
+  .wood-row+.wood-row{margin-top:7svh}
+}
+@media(max-width:760px){
+  body[data-mode=home] main{width:94vw}
+  .shelf-heading{margin:14px 0 30px;gap:13px;flex-direction:column}
+  .wood-row+.wood-row{margin-top:35px}
+  .book-row{gap:6.4%}
+  .shelves button.volume{width:25.7%}
+  .filter-bar button{font-size:15px;padding-inline:14px;height:35px}
+}
+@media(max-width:560px){
+  .shelves button.volume{width:39.5%}
+  .shelf-heading{margin:6px 0 26px;gap:14px}
+  .shelf-heading h1{font-size:32px}
+  .filter-bar{max-width:100%;padding:3px;gap:1px}
+  .filter-bar button{font-size:clamp(13px,3.95vw,16px);padding-inline:3.5vw}
+  .book-row{gap:9%}
+  .wood-row{--plank-height:24px}
+  .wood-row+.wood-row{margin-top:30px}
+  .board{filter:drop-shadow(0 2px 1px #673f1929) drop-shadow(0 9px 7px #92663328)}
+  .board:before{clip-path:polygon(3.5% 0,96.5% 0,100% 42%,100% 100%,0 100%,0 42%);border-radius:5px}
+  .library{padding-bottom:11svh}
+}
+
+@media(min-width:761px) and (max-aspect-ratio:9/10){
+  .shelves button.volume{width:20.9%}
+  .shelves .book-row{gap:4.35%}
+  .wood-row+.wood-row{margin-top:5svh}
+}
+@media(orientation:landscape) and (min-height:701px){
+  .library{padding-bottom:3svh}
 }

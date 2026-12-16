@@ -8,7 +8,7 @@ function soundBoard(){
   return `<div class="blend-board">
     <p>Tap a sound, then slide across.</p>
     <div class="sound-tiles">${blends[phonicsWord].map((c,i)=>`<button data-act="piece" data-piece="${i}" data-id="${i}" aria-label="Sound ${i+1}, ${c}"><span lang="en">${c}</span><i></i></button>`).join('')}</div>
-    <div class="trail" aria-hidden="true">${pic('pip')}<i></i>${icon('next',21)}</div>
+    <div class="trail" aria-hidden="true">${pic(['kite','shell','dot'].includes(book().id)?book().stamp:'pip')}<i></i>${icon('next',21)}</div>
     <div class="actions"><button class="pill" data-act="model">${icon('play',16)}Blend</button>
     <button class="green pill" data-act="whole">${icon('speaker',22)}<b lang="en">${phonicsWord}</b></button></div>
     <button class="more-word" data-act="nextsound">Next word ${icon('next',16)}</button></div>`

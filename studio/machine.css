@@ -1,0 +1,38 @@
+.storypop{width:100%;height:100%;position:relative;isolation:isolate;container-type:size;overflow:hidden;border-radius:26px;background:radial-gradient(#fff8d970 1.6px,transparent 2px) 3px 4px / 22px 22px,linear-gradient(160deg,#8fd4bf,#c6ebce 73%,#f9e7b0 73.1%,#f9d794);color:#20565a;font-family:Fredoka,system-ui,sans-serif}
+.storypop:before,.storypop:after{position:absolute;content:'';width:18%;aspect-ratio:1;background:#fff8d6;clip-path:polygon(49% 0,61% 37%,96% 42%,64% 56%,54% 100%,42% 63%,5% 56%,38% 39%);top:19%;left:9%;opacity:.8;transform:rotate(9deg);z-index:-1}
+.storypop:after{left:auto;right:11%;top:41%;width:10%;transform:rotate(-14deg)}
+.storypop .sp-toy{position:absolute;width:min(94cqw,72cqh);aspect-ratio:400/520;left:50%;top:50%;transform:translate(-50%,-50%);transition:left .48s .28s;container-type:inline-size}
+.storypop .sp-shell,.storypop .sp-balls,.storypop .sp-glint{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.storypop .sp-balls{clip-path:ellipse(42% 27% at 50% 31%);height:100%;mask-image:linear-gradient(transparent 16.6%,#000 16.7% 49.4%,transparent 49.5%)}
+.storypop .sp-balls i{position:absolute;width:20%;aspect-ratio:1;border-radius:50%;translate:-50% -50%;rotate:var(--tilt);background:var(--paint);box-shadow:inset 0 -1.55cqw #812a371e,inset 0 1.15cqw #fff7,0 .7cqw 1cqw #18594870;display:grid;place-items:center}
+.storypop .sp-balls i:after{content:'';width:19%;height:8%;rotate:-39deg;background:#fff8;border-radius:100%;position:absolute;left:12%;top:16%}
+.storypop .sp-balls img{width:77%;height:77%;object-fit:contain;filter:drop-shadow(0 1px 0 #fff5ba)}
+.storypop .sp-brand,.storypop .sp-turn{display:block;position:absolute;font:600 8.2cqw/.92 Fredoka,system-ui,sans-serif;text-align:center;color:#fff8d4;text-shadow:0 .55cqw #a33327}
+.storypop .sp-brand{width:100%;top:4.5%;letter-spacing:-.18cqw}
+.storypop .sp-turn{font-size:6.4cqw;left:20%;top:61.4%;rotate:-12deg}
+.storypop .sp-handle{position:absolute;z-index:3;top:56.6%;left:37.5%;width:25%;aspect-ratio:1;border:1cqw solid #862a27;background:#ffcf56;border-radius:50%;box-shadow:0 1.5cqw #aa382f,inset 0 1.4cqw #fff0a8,inset 0 -1.4cqw #ed8d1b;touch-action:none;cursor:grab}
+.storypop .sp-handle:before{content:'';position:absolute;inset:17%;border-radius:50%;background:#ba551c;box-shadow:inset 0 1.2cqw #7e3323}
+.storypop .sp-handle span{position:absolute;top:3%;left:35%;width:30%;height:91%;border-radius:3cqw;background:#ffeec0;box-shadow:0 1.4cqw #8d421b,inset 1cqw 0 #fff8,inset -1cqw -.5cqw #d59553;transform:rotate(22deg)}
+.storypop .sp-handle:active{cursor:grabbing}
+.storypop.sp-open .sp-handle span{animation:sp-spin .68s cubic-bezier(.35,.03,.2,1.28)}
+.storypop.sp-open .sp-balls i{animation:sp-kick .64s ease-out var(--wait)}
+.storypop .sp-result{position:absolute;top:50%;left:50%;translate:-50% -50%;width:min(82cqw,54cqh);z-index:5;container-type:inline-size}
+.storypop .sp-result:empty{display:none}
+.storypop .sp-ticket{width:100%;padding:6cqw 8cqw 5cqw;border-radius:7cqw;background:#fff8de;box-shadow:0 3cqw #dfb77b,0 9cqw 18cqw #17383942;transform:rotate(3deg);animation:sp-win .52s .51s cubic-bezier(.28,.78,.4,1.25) both;text-align:center}
+.storypop .sp-ticket strong{display:block;margin-bottom:4cqw;font-size:9cqw}
+.storypop .sp-read{display:flex;flex-flow:column;gap:4cqw;margin:auto;font-size:7cqw}
+.storypop .sp-read img{width:64cqw;aspect-ratio:460/588;object-fit:cover;border-radius:3cqw;box-shadow:1cqw 1cqw #704421,1.5cqw 2cqw 3cqw #7b431728}
+.storypop .sp-read span{color:white;border-radius:50px;background:#267463;padding:2.8cqw 13cqw;box-shadow:0 1.6cqw #164b43;margin:1cqw 0}
+.storypop .sp-again{display:block;margin:5cqw auto 0;padding:3cqw 2cqw 0;width:100%;font-size:6.5cqw;border-top:.8cqw dashed #dbb579;color:#ac412c}
+@container (min-width:720px){
+  .storypop.sp-open .sp-toy{left:28%}
+  .storypop .sp-result{left:74%;width:min(38cqw,54cqh)}
+}
+@container (max-width:719px){
+  .storypop.sp-open .sp-toy{filter:brightness(.72) blur(2px);transition:filter .23s .45s}
+  .storypop.sp-open .sp-handle{pointer-events:none}
+}
+@keyframes sp-spin{to{transform:rotate(382deg)}}
+@keyframes sp-kick{25%{transform:translate(10%,-50%) rotate(-24deg)}55%{transform:translate(-12%,15%) rotate(22deg)}80%{transform:translateY(-9%)}}
+@keyframes sp-win{from{opacity:0;transform:translate(-19%,41%) scale(.16) rotate(-17deg)}to{opacity:1;transform:rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){.storypop *{animation:none!important;transition:none!important}}

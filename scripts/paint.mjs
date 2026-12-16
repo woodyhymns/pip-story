@@ -3,6 +3,8 @@ import { createCanvas, Path2D } from '@napi-rs/canvas'
 import fs from 'node:fs'
 import { books } from '../src/books.mjs'
 import { spreads } from '../src/scene-data.mjs'
+import { makeCovers } from './covers.mjs'
+import { makeWorlds } from './worlds.mjs'
 import { makeCutouts } from './cutouts.mjs'
 
 let seed=123, ctx, canvas, scale, portrait=false
@@ -505,8 +507,11 @@ function starlight(i){
 
 
 const longer=makeCutouts({r,pick,group,mirror,shape,line,dot,oval,shadow,tint,daub,eye,cheeks,grin,pip,rabbit,bee,sun,cloud,stem,leaf,daisy,halo,spark,ray,inside,berries})
+const worlds=makeWorlds({r,pick,group,mirror,shape,line,dot,oval,shadow,tint,daub,eye,cheeks,grin,cloud,leaf,daisy,ray,halo,spark,inside,grass,rock:longer.stickers.rock})
+const independent=id=>['kite','shell','dot'].includes(id)
 function scene(id,i){
   seed=(id==='picnic'?3868:92210)+i
+  if(independent(id))return worlds.draw(id,i,spreads[id][i],portrait)
   if(spreads[id])return longer.draw(id,i,spreads[id][i],portrait)
   if(id==='night')return starlight(i)
   meadow(i,id==='rain')
@@ -649,11 +654,12 @@ const stickers={
 }
 const args=process.argv.slice(2)
 if(!args.length||args.includes('story')||args.includes('portrait'))for(let b of books)for(let i=0;i<b.pages.length;i++){
+  if(args.includes('worlds')&&!independent(b.id))continue
   if(args.includes('new')&&!b.long)continue
   if(!args.includes('portrait')){portrait=false;start(1200,520,b.long?1.25:1.5);scene(b.id,i);finish(b.id+i,b.long?76:81)}
   portrait=true;start(980,810,b.long?.9:1);ctx.translate(-110,150);scene(b.id,i);finish('small-'+b.id+i,b.long?77:81);portrait=false
 }
-if(!args.length||args.includes('icons'))for(const [name,fn] of Object.entries(args.includes('new')?longer.stickers:{...stickers,...longer.stickers})){
+if(!args.length||args.includes('icons'))for(const [name,fn] of Object.entries(args.includes('worlds')?worlds.stickers:args.includes('new')?longer.stickers:{...stickers,...longer.stickers,...worlds.stickers})){
   seed=732;start(334,334,1);group(167,167,1,0,fn)
   finish(name,85)
 }
@@ -686,3 +692,11 @@ if(!args.length||args.includes('pack')){
 }
 
 if(!args.length||args.includes('app'))for(const px of [192,512]){start(512,512,1);ctx.fillStyle='#ffefb5';ctx.fillRect(0,0,512,512);group(250,283,1.8,4,pip);texture();const scaled=createCanvas(px,px);scaled.getContext('2d').drawImage(canvas,0,0,px,px);fs.writeFileSync('assets/icon-'+px+'.png',scaled.toBuffer('image/png'))}
+
+if(!args.length||args.includes('covers')){
+  const covers=makeCovers({group,mirror,shape,dot,oval,line,daisy,leaf,cloud,worlds,spark,halo,moon,bug,bee,pip,apple,littleBug,stem,cast:longer.stickers,ctx:()=>ctx,tint,r,pick})
+  for(const [name,draw] of Object.entries(covers.scene)){
+    seed=205;start(460,588,1);draw();finish('cover-'+name,86)
+  }
+  start(1540,52,1);covers.plank();finish('plank',91)
+}

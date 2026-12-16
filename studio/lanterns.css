@@ -1,0 +1,42 @@
+.ln-sky{width:100%;height:100%;position:relative;container-type:size;isolation:isolate;overflow:hidden;border-radius:26px;box-shadow:inset 0 0 60px #060f3e8f;background:radial-gradient(ellipse at 86% 95%,#dc849a82,transparent 48%),radial-gradient(ellipse at 13% 41%,#17649998,transparent 47%),linear-gradient(160deg,#111942 3%,#27377d 42%,#654991 78%,#e6a77b)}
+.ln-sky .ln-wild,.ln-sky .ln-map{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ln-sky .ln-caption{position:absolute;inset:4% 0 auto;display:grid;gap:4px;text-align:center;color:#efefff;font:500 clamp(14px,2.7cqh,19px) Fredoka,sans-serif;pointer-events:none}
+.ln-sky .ln-caption strong{color:#fff0b2;font:600 clamp(22px,5.8cqh,42px)/1 Fredoka,sans-serif;letter-spacing:-.5px;text-shadow:0 3px #0003}
+.ln-sky .ln-moon,.ln-sky .ln-comet{position:absolute;top:0;right:2%;width:min(17cqw,20cqh);filter:drop-shadow(0 0 21px #ffca686b)}
+.ln-sky .ln-moon img{width:100%;height:auto}
+.ln-sky .ln-comet{left:4%;right:auto;top:4%;width:min(21cqw,25cqh)}
+.ln-sky .ln-orbit{position:absolute;inset:18% 3% 23%;touch-action:none;user-select:none;cursor:crosshair}
+.ln-sky .ln-map{fill:none;stroke:#b8eaf68c;stroke-width:2.4;stroke-dasharray:2 8;stroke-linejoin:round;stroke-linecap:round}
+.ln-sky .ln-map .ln-path{stroke:#fce598;stroke-width:3.5;stroke-dasharray:none;filter:drop-shadow(0 0 1px #ffc035)}
+.ln-sky .ln-tall{display:none}
+.ln-sky button.ln-star{display:grid;place-items:center;position:absolute;left:var(--lx);top:var(--ly);translate:-50% -50%;padding:0;aspect-ratio:1;width:clamp(44px,min(9.5cqw,18cqh),120px);border-radius:50%;transition:scale .22s ease,filter .22s ease;touch-action:none;box-shadow:none;background:none;filter:drop-shadow(0 4px 2px #0a103c66)}
+.ln-sky button.ln-star>svg{width:100%;height:100%;position:absolute;fill:#fff7d9;stroke:#f3be61;rotate:var(--turn);pointer-events:none}
+.ln-sky .ln-star img{height:55%;width:55%;position:absolute;top:28%;object-fit:contain;filter:drop-shadow(0 1px 1px #37132940)}
+.ln-sky button.ln-star.ln-visited svg{stroke:#ffdc54;fill:#ffe694}
+.ln-sky button.ln-star[aria-pressed=true]{scale:1.19;filter:drop-shadow(0 0 14px #ffc84aeb);z-index:1}
+.ln-sky button.ln-star[aria-pressed=true] svg{stroke:white;stroke-width:4;fill:#ffd348}
+.ln-sky button.ln-star[aria-pressed=true]:before{content:'';position:absolute;inset:-5%;border:1.5px dashed #ffedb3;border-radius:50%;animation:ln-spin 28s linear infinite}
+.ln-sky button.ln-star:hover{translate:-50% -50%;filter:drop-shadow(0 0 8px #fffbd7)}
+.ln-sky button:focus-visible{outline:3px solid white;outline-offset:3px}
+.ln-sky button.ln-read{position:absolute;display:flex;left:50%;bottom:5.1%;gap:14px;translate:-50% 0;width:min(88%,485px);background:#fff8db;color:#222854;padding:9px 12px 9px 0;border-radius:17px;min-height:64px;box-shadow:0 5px 0 #d5b985,0 11px 25px #0c123e82}
+.ln-sky button.ln-read:hover{translate:-50% -1px}
+.ln-sky .ln-cover{position:relative;flex:none;width:66px;margin-left:13px;align-self:stretch}
+.ln-sky .ln-cover img{position:absolute;width:100%;height:auto;border-radius:5px;bottom:-8px;rotate:-7deg;box-shadow:1px 3px 5px #20154c53}
+.ln-sky .ln-title{font:600 clamp(17px,3.9cqh,27px)/1.05 Fredoka,sans-serif;text-align:left;flex:1}
+.ln-sky .ln-cta{padding:14px 18px;border-radius:12px;display:flex;align-items:center;gap:8px;color:#492d19;background:#ffca40;box-shadow:0 3px #df8f2b;font:600 19px/1 Fredoka,sans-serif}
+@keyframes ln-spin{to{transform:rotate(360deg)}}
+@container (max-width:620px){
+  .ln-sky .ln-wide{display:none}
+  .ln-sky .ln-tall{display:block}
+  .ln-sky .ln-caption strong{font-size:clamp(20px,7cqw,32px)}
+  .ln-sky .ln-caption{font-size:clamp(12px,3.8cqw,16px)}
+  .ln-sky .ln-orbit{inset:17% 1% 23%}
+  .ln-sky button.ln-star{left:var(--mx);top:var(--my);width:clamp(44px,min(17cqw,13cqh),78px)}
+  .ln-sky button.ln-read{width:92%;min-height:56px;gap:8px;padding:6px 9px 6px 0}
+  .ln-sky .ln-title{font-size:clamp(16px,5cqw,24px)}
+  .ln-sky .ln-cover{width:48px;margin-left:8px}
+  .ln-sky .ln-cta{font-size:16px;gap:5px;padding:12px 10px}
+  .ln-sky .ln-cta svg{width:10px}
+  .ln-sky .ln-comet,.ln-sky .ln-moon{width:15%;top:1%}
+}
+@media(prefers-reduced-motion:reduce){.ln-sky button.ln-star[aria-pressed=true]:before{animation:none}}

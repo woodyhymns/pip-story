@@ -138,9 +138,70 @@ export const books = [
     reminder:'How would you test your idea with two ice cubes?',
     talk:'With a grown-up, put two equal ice cubes on matching plates. Put one in the sun and one in the shade. Predict, watch and compare. What stays the same?',
     stamp:'ice',order:[1,6,10]
+  },
+  {
+    id:'kite',title:'Mia’s Kite',theme:'sky',long:true,
+    pages:[
+      ['Mia made a red kite with a long yellow tail.', 'kite', 'What do you notice about the tail?'],
+      ['She ran across the garden, but the kite bounced along the ground.', 'ground', 'What does the kite need?'],
+      ['How could Mia find the wind if she could not see it?', 'wind', 'What can the wind move?'],
+      ['At the gate, a ribbon hung straight down without a single flutter.', 'ribbon', 'Is it windy by the gate?'],
+      ['Then a shiny bubble floated past her nose and up the hill.', 'bubble', 'Which way would you go?'],
+      ['At the top, the grass bent low and a blue flag flapped.', 'flag', 'Can you spot two signs of wind?'],
+      ['Mia lifted her kite into the breeze and slowly let out the string.', 'string', 'Where is the string?'],
+      ['Now she could see the wind in every wiggle of that yellow tail!', 'tail', 'How did Mia find the wind?']
+    ],
+    words:['kite','flag','ribbon','bubble','hill','grass'],
+    targets:['kite','flag','bubble'],sounds:['red','hill','flag'],
+    question:['What showed Mia that the wind was blowing at the top?', 'flag','gate','rock'],
+    reminder:'Can you find the wind without seeing it?',
+    talk:'Hold a strip of paper by one end. Blow gently, then a little harder. Tell someone how the paper shows what the air is doing.',
+    stamp:'kite',order:[1,4,7]
+  },
+  {
+    id:'shell',title:'The Walking Shell',theme:'reef',long:true,
+    pages:[
+      ['Nori the octopus kept a garden of smooth, round stones.', 'octopus', 'What would you put in an underwater garden?'],
+      ['One morning, a striped shell appeared between two pink corals.', 'shell', 'Remember where the shell is.'],
+      ['By lunchtime, the shell was under a tall green plant.', 'plant', 'What changed since this morning?'],
+      ['Had the water pushed it there? Nori watched a tiny leaf nearby.', 'leaf', 'What might a moving leaf tell us?'],
+      ['The leaf stayed still, but the shell crept closer to a rock.', 'rock', 'What else could move the shell?'],
+      ['Nori hid behind the rock and kept all eight arms perfectly still.', 'arms', 'How would you watch without being seen?'],
+      ['Two eyes peeked out of the shell. Then out came a pair of claws!', 'claws', 'Who might be carrying the shell?'],
+      ['A little hermit crab was taking his house for a walk!', 'crab', 'Why did the shell move?'],
+      ['Nori left a bigger shell in the garden, just in case her neighbor grew.', 'garden', 'What made this a thoughtful gift?']
+    ],
+    words:['octopus','shell','crab','rock','plant','leaf'],
+    targets:['octopus','shell','crab'],sounds:['shell','crab','rock'],
+    question:['Who carried a house through the garden?', 'crab','octopus','mouse'],
+    reminder:'What would you take with you if your house could walk?',
+    talk:'Hide a toy under a cup. Slide the cup along, then let someone guess what might be inside. Give one clue at a time.',
+    stamp:'octopus',order:[1,2,7]
+  },
+  {
+    id:'dot',title:'Dot’s Last Delivery',theme:'town',long:true,
+    pages:[
+      ['Dot was a little delivery robot with one last parcel to deliver.', 'robot', 'Where do you think Dot is going?'],
+      ['A splash of rain had washed the address right off the label!', 'rain', 'How can Dot find the way now?'],
+      ['Only three pictures were left. A bridge, a clock and a moon.', 'bridge', 'Can you remember the pictures in order?'],
+      ['Dot crossed the red bridge just as the street lamps came on.', 'bridge', 'What should Dot look for next?'],
+      ['Across the river stood two towers, each with a round golden roof.', 'towers', 'How can Dot choose the right tower?'],
+      ['One tower had a bell, but the other had a clock.', 'clock', 'Which tower matches the label?'],
+      ['Beside the clock tower, Dot spotted a blue door with a silver moon.', 'door', 'What was the last clue?'],
+      ['A girl opened the parcel and lifted out a tiny wooden train.', 'train', 'Where might the train be going?'],
+      ['Round it went, over a red bridge and past a clock tower.', 'clock', 'Does that journey sound familiar?'],
+      ['At the little blue door stood a tiny toy robot, just like Dot!', 'robot', 'What would you build for Dot?']
+    ],
+    words:['robot','parcel','bridge','clock','bell','train'],
+    targets:['robot','parcel','bridge'],sounds:['bell','train','red'],
+    question:['What was on the door that matched the last picture?', 'moon','clock','bell'],
+    reminder:'What three pictures would lead a friend to your room?',
+    talk:'Draw three landmarks in order. Let someone follow your picture map. Can they reach the place you chose?',
+    stamp:'robot',order:[1,3,7]
   }
 ]
 export const blends={
+  hill:['h','i','ll'],flag:['f','l','a','g'],shell:['sh','e','ll'],crab:['c','r','a','b'],rock:['r','o','ck'],bell:['b','e','ll'],train:['t','r','ai','n'],
   wet:['w','e','t'], hat:['h','a','t'], pond:['p','o','n','d'], boat:['b','oa','t'],
   drum:['d','r','u','m'], tap:['t','a','p'], frog:['f','r','o','g'], seed:['s','ee','d'],
   red:['r','e','d'], in:['i','n'], stop:['s','t','o','p'],
@@ -163,7 +224,7 @@ export const prompts = {
     ...book.targets.map(w=>['find-'+w, 'Find the '+w+'.'])
   ]))
 }
-export const extras=['tracks','paw','stick','rabbit','water','freezer','Pip','cloud','ladybug','sun','leaf','flower','bee','basket','rabbit','rainbow','rain','picnic','apple','pear','blueberries','door','home','moon','star','grass','bug','light','firefly','night','sleep','path','paws','red','yellow','one','two','three']
+export const extras=['Dot','Mia','Nori','coral','gate','clock','tower','girl','wind','water','stone','train','moon','claws','tail','tracks','paw','stick','rabbit','water','freezer','Pip','cloud','ladybug','sun','leaf','flower','bee','basket','rabbit','rainbow','rain','picnic','apple','pear','blueberries','door','home','moon','star','grass','bug','light','firefly','night','sleep','path','paws','red','yellow','one','two','three']
 export function scripts(){
   const entries={...prompts}
   for(const b of books) b.pages.forEach(([line],i)=>{
