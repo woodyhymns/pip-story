@@ -1,3 +1,4 @@
+import {collection} from './tales.mjs'
 // Each row is a paper cutout, its center, scale and optional rotation.
 // The same coordinates place the touch targets on both versions of a spread.
 export const spreads={
@@ -89,7 +90,9 @@ export const objectNames={
   worried:'mouse',wave:'mouse',sing:'frog',cover:'frog',sticks:'stick',can:'water',roots:'seed',bud:'plant',
   tray:'ice',latch:'window',pitcher:'water',pocket:'pocket'
 }
+const storySpots=new Map(collection.flatMap(item=>item.frames.map((f,i)=>[item.book.id+i,f.spots])))
 export function spreadSpots(id){
+  if(storySpots.has(id))return storySpots.get(id).map(s=>s.slice())
   const group=spreads[id.replace(/[0-9]/g,'')]
   if(!group)return []
   const rows=group[Number(id.match(/[0-9]+/)[0])]

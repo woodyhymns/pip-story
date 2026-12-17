@@ -1,0 +1,64 @@
+@sneeze|Do Not/Sneeze!|Giggles|kitchen|dragon cake feather candle hat pie|hat red puff|dragon cake|1 5 8
+The first rule of Dragon School was simple. Never sneeze near a birthday cake.|小龙学校的第一条规矩很简单：千万别对着生日蛋糕打喷嚏。|What could possibly go wrong?|dragon:372,257,.92 cake:757,305,1.07
+Little Dragon baked a cake for Gran. He put one candle on top.|小龙为奶奶烤了蛋糕，在上面插了一根蜡烛。|Who gets to blow it out?|cake:574,326,1.39 candle:570,134,.71
+Just then a feather floated down from his party hat.|偏偏这时候，一根羽毛从他的派对帽上飘了下来。|Where is the feather going?|dragon:468,291,1.09 hat:439,111,.63,-17 feather:779,203,.92,27
+It tickled his nose. “Ah… ah…” He hid the cake behind a plate.|羽毛挠了挠鼻子。“啊……啊……”他赶紧把蛋糕藏在盘子后面。|What would you hide behind?|dragon:360,245,.97 feather:544,232,.54 cake:823,261,.88 plate:772,336,1.09,74
+Gran caught the feather. The tickle stopped. The candle was still out.|奶奶接住羽毛。鼻子不痒了，可蜡烛还没点着。|How can Gran make a wish now?|dragon:368,239,1.11 feather:529,268,.57 cake:794,302,.92 candle:791,163,.55
+“My turn!” She tickled her own nose with a feather and let out a mighty sneeze!|“轮到我啦！”她用羽毛挠挠自己的鼻子，打了个响亮的大喷嚏！|What do you think happened to the candle?|dragon:589,248,1.41,-11 feather:811,253,.93,-19
+One tiny spark landed exactly where a tiny spark was needed.|一粒小火星，不偏不倚地落在最需要它的地方。|Can you find the spark?|cake:600,336,1.57 candle:599,160,.74 flame:600,87,.38
+She blew out the candle. Then the cake sneezed. “Who put pepper in here?”|她吹灭了蜡烛。接着蛋糕打了个喷嚏。“谁往我肚子里放胡椒啦？”|Can you make a tiny cake sneeze?|dragon:378,249,.93 cake:769,287,1.04,-13 puff:862,144,.64
+?4|Which thing is tickling the little dragon?|feather|The feather brushed the end of his nose.|hat|The hat stayed up high. What floated down?|A feather tickled/his nose.
+?7|What did Gran know that Little Dragon forgot?|A little sneeze/could light the candle.
+!What sneezed at the very end?|cake feather hat|What rule would you write for Dragon School?|Pretend you are a dragon at a birthday party. Invent a quiet sneeze, a squeaky sneeze and one enormous sneeze.
+
+@shoes|Eight Socks/Too Many|Giggles|under|sock octopus crab shell star rock|crab shell rock|octopus sock|2 4 8
+Nori the octopus had eight new socks and a dance in ten minutes.|章鱼诺丽有八只新袜子，舞会十分钟后就要开始了。|How many arms need a sock?|octopus:396,246,1.01 socks:787,287,1.1
+She pulled on the first sock. It slipped off while she put on the second.|她穿上第一只袜子。穿第二只时，第一只又滑了下来。|Which sock should she catch?|sock:346,349,.69,47 octopus:651,227,1.07 sock:865,326,.67,-36
+Crab offered to help. He held one sock with each claw.|螃蟹来帮忙，一只钳子夹住一只袜子。|How many can Crab hold?|sock:388,205,.74,-23 crab:611,319,1 sock:827,195,.74,17
+Nori spun around to thank him. Now Crab was wearing both socks.|诺丽转身道谢。两只袜子却全穿到了螃蟹身上。|Can you spot two striped claws?|crab:596,276,1.4 sock:458,187,.72,-24 sock:751,182,.72,26
+A starfish tried five. A snail took one for a sleeping bag.|海星试穿了五只。蜗牛拿了一只当睡袋。|Can you count all eight now?|star:425,244,1.17 starsocks:426,245,1.13 snail:824,271,.64 sock:816,348,.7,72
+The music started. The octopus looked down at eight completely bare arms.|音乐响了。小章鱼低头一看，八条胳膊全都光溜溜的。|How do you think Nori feels?|octopus:619,268,1.47
+One sock slid past. Another followed. Then came the whole band on slippery feet!|一只袜子滑过去了，另一只紧随其后。整个乐队都脚底打滑地过来了！|Why is everyone sliding?|sock:339,356,.63,73 crab:572,245,.84,-23 drum:808,298,.92,21
+Nori caught each dancer with one arm. The octopus invented the very first sock swing.|诺丽一条胳膊接住一位舞伴。小章鱼发明了世界上第一支袜子摇摆舞。|What would you call this dance?|octopus:613,252,1.16 crab:362,282,.62,-21 star:860,242,.69,19 sock:593,406,.43,61
+?4|Who ended up wearing the first two socks?|crab|Crab has a sock on each claw.|octopus|Look at the claws. Does an octopus have claws?|The crab is wearing/two striped socks.
+?6|How many socks are left for Nori, and why?|There are none left./Her friends have all eight.
+!Who used a sock as a sleeping bag?|snail star crab|How many different ways can you use one sock?|Put a clean sock on your hand. Give it a name and teach it one new dance.
+
+@hatch|Please Hatch,/Rock!|Giggles|snow|egg rock penguin snow fish hat|egg rock fish|penguin egg|1 4 7
+Penguin promised to guard one egg. When he turned around, there were two.|企鹅答应守好一枚蛋。才一转身，怎么变成了两枚？|Can you tell which is the egg?|penguin:363,255,.92 egg:637,338,.68 roundrock:822,342,.72
+One egg felt warm. The other was a very round, very cold rock.|一枚蛋暖乎乎的，另一枚是圆滚滚、冰凉凉的石头。|How could Penguin tell them apart?|egg:406,282,1.2 roundrock:771,288,1.24
+“Well,” said Penguin, “a cold rock needs a warm tummy even more.”|“好吧，”企鹅说，“冰凉的石头更需要暖肚皮。”|What would you do with the rock?|penguin:618,215,1.24 egg:502,369,.57 roundrock:720,379,.63
+He sang to the egg. He told the rock three excellent jokes.|他给蛋唱歌，又给石头讲了三个特别好笑的笑话。|Which joke might make a rock laugh?|penguin:357,267,.87 waves:534,169,.51 roundrock:746,324,.89 egg:899,298,.56
+Crack! A beak appeared. A chick popped out of the egg and sneezed.|咔嚓！一张小嘴露了出来。小企鹅钻出蛋壳，打了个喷嚏。|Who is still waiting to hatch?|egg:454,326,.94 penguin:453,201,.6 roundrock:815,333,.81
+“Your turn,” the chick told the rock. They waited until the snow stopped.|“轮到你啦。”小企鹅对石头说。他们一直等到雪停。|What could hatch from a rock?|snow:603,137,1.04 penguin:407,313,.74 roundrock:779,319,.91
+Pop! Two eyes peeped over the rock. Then a very small tail.|噗！石头上方探出两只眼睛，又冒出一截小尾巴。|Look closely. Above it or inside it?|fish:611,219,.9,-16 roundrock:591,326,1.23
+A fish jumped out from behind it! Penguin picked up the rock. “Another joke?”|一条鱼从石头后面跃了出来！企鹅捧起石头。“再讲个笑话？”|Did the rock hatch after all?|penguin:363,244,1 roundrock:490,303,.56 penguin:685,334,.53 fish:831,166,.81,-21
+?3|Which round thing really needs a penguin to keep it warm?|egg|A chick is growing inside the egg.|rock|A rock can feel cold, but no chick grows inside it.|The egg needs/to stay warm.
+?7|How can we tell if something came from behind the rock?|We can look/for a crack in it.
+!What jumped out from behind the rock?|fish penguin egg|What joke would you tell a very serious rock?|Hide a toy behind a cushion. Show just one part at a time and let someone guess.
+
+@quiet|The Loudest/Quiet Book|Giggles|library|book lion mouse drum door feather|in drum tap|lion book|1 4 8
+Lion came to the library for a quiet book. Mouse handed him a very thin one.|狮子来图书馆找一本安静的书。老鼠递给他一本很薄的。|What could make a book noisy?|lion book mouse
+On the first page was a drum. Lion said the word in his head.|第一页画着鼓。狮子只在心里默默地念了一遍。|Can you read a word with just your eyes?|book:593,296,1.74 drum:674,249,.58
+BOOM! The mouse behind the desk fell off her chair.|咚！桌子后面的小老鼠从椅子上摔了下来。|Who made that noise?|drum:384,258,1.14 mouse:788,268,.91,39
+Lion turned the page with one careful claw. A feather floated out.|狮子用一根爪子小心翼翼地翻页，一根羽毛飘了出来。|What sort of sound does a feather make?|lion:354,260,.94 book:753,333,1.07 feather:729,165,.78,29
+The feather brushed his nose. Mouse held up a sign. “Please sneeze outside.”|羽毛扫过鼻尖。老鼠举起一块牌子：“请到外面打喷嚏。”|Could Lion hold it in?|lion:459,244,1.09 feather:596,262,.56 mouse:852,316,.73
+Lion rushed through the door. The door shut with a terrible bang.|狮子冲出门去。门砰地关上，响得不得了。|Which was louder, the drum or the door?|door:500,253,1.19 waves:790,183,.77
+Outside he found the last page. A tiny mouse was reading a book about a lion.|在外面，他找到了最后一页。画里一只小老鼠正在读一本关于狮子的书。|Does this story sound familiar?|garden book:589,309,1.76 mouse:518,245,.58 lion:713,243,.51
+“Shhh,” whispered the mouse in the book. “I am nearly at the noisy bit.”|“嘘，”书里的小老鼠轻声说，“我快读到最吵的地方了。”|What do you think happens on the next page?|garden mouse:430,264,1.18 book:742,344,.97 drum:738,311,.36
+?4|Which thing could make Lion sneeze?|feather|The feather is heading for his nose.|drum|A drum makes a big sound. What might tickle?|A feather could/tickle his nose.
+?7|Why does the story on the last page seem familiar?|It is a story/about a lion/reading a book.
+!What made a loud bang as Lion ran out?|door book feather|Can you tell a very noisy story in a whisper?|Take turns pretending to turn pages. Each page gets a different sound, from a whisper to a roar.
+
+@tent|The Smallest/Seat|Giggles|garden|frog snail leaf hat drum flower|frog leaf hat|frog snail|1 5 8
+Frog sold every seat for his magic show, except the smallest seat in front.|青蛙魔术秀的票全卖完了，只剩最前面那个最小的座位。|Who could fit there?|frog:386,241,.96 stool:753,332,.78 hat:781,222,.57
+Snail arrived late. “That seat is perfect!” He climbed onto a leaf.|蜗牛来晚了。“这个座位刚刚好！”他爬上了一片叶子。|Can Snail see the stage?|snail:567,226,.89 leaf:579,341,1.49
+Frog waved his hat. “I shall now make this leaf disappear!”|青蛙挥舞帽子。“现在我要把这片叶子变没！”|Did Frog notice his guest?|frog:359,289,.89 hat:615,127,.68,-21 snail:805,261,.47 leaf:806,341,.83
+The drum rolled. The hat came down. The leaf was gone.|鼓声咚咚。帽子落下。叶子不见了。|Where could the leaf be?|drum:381,307,.93 hat:760,302,1.21
+The little snail was gone too! Frog looked inside his hat and his drum.|小蜗牛也不见了！青蛙查看了帽子和鼓的里面。|Where else should Frog look?|hat:358,316,.83,169 frog:612,251,.91 drum:865,297,.78
+“Lovely show!” said a voice above his head. The audience began to giggle.|“太精彩了！”头顶传来一个声音。观众咯咯笑了起来。|Is the voice high or low?|frog:595,322,1.03 hat:593,168,.8 leaf:603,94,.61
+On top of the hat sat the missing leaf. On top of the leaf sat Snail.|帽子顶上坐着失踪的叶子。叶子顶上坐着蜗牛。|Can you name the stack from the bottom up?|hat:603,351,1.21 leaf:600,230,1.06 snail:614,136,.65
+“Same seat tomorrow?” asked Frog. “Yes, please. But a little less hopping.”|“明天还坐老位子？”青蛙问。“好呀，不过请你少蹦几下。”|Would you like a seat that jumps?|frog:495,290,.99,-10 hat:478,154,.73,-11 leaf:484,92,.54 snail:498,51,.37 flower:826,276,.93
+?5|Which thing did Frog put down over the leaf?|hat|The hat covered the leaf and its tiny guest.|drum|The drum made a sound. What covered the seat?|Frog put his hat/over the leaf.
+?7|Why did the audience see Snail before Frog did?|Frog could not see/the top of his hat.
+!What did Snail choose as a seat?|leaf flower drum|How would you design a seat for a snail?|Make a little theatre from a box. Hide a pretend guest where the audience can see it but the magician cannot.

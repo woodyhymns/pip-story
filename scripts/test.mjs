@@ -75,6 +75,7 @@ async function playback(episode){
   await p.close()
   console.log('Narration, highlights, auto-advance, discussion & game',episode+1)
 }
+const totalStars=books.reduce((sum,b)=>sum+(b.order?9:8),0)
 async function games(){
   const {p,click,screenshot,check}=await open(1280,800,'game')
   await click('open-book','picnic')
@@ -86,6 +87,7 @@ async function games(){
       let key=await p.evaluate(()=>task().key)
       if(ep===0&&i===0&&await p.evaluate(()=>prefs.awards.length===0)){
         await p.locator('.choice:not([data-id="'+key+'"])').first().click()
+        await p.waitForSelector('.choice.wrong')
         assert.equal(await p.locator('.choice.wrong').count(),1)
         assert.equal(await p.locator('.stars b').innerText(),'0')
         await screenshot('try')
@@ -120,11 +122,11 @@ async function games(){
     await click('another')
     await p.locator('.token').first().click()
   }
-  assert.equal(await p.locator('.stars b').innerText(),'87')
+  assert.equal(await p.locator('.stars b').innerText(),String(totalStars))
   await p.reload()
-  assert.deepEqual(await p.evaluate(()=>prefs.rounds),[2,1,1,1,1,1,1,1,1,1])
+  assert.deepEqual(await p.evaluate(()=>prefs.rounds),books.map((_,i)=>i?1:2))
   assert.equal(await p.evaluate(()=>prefs.review.length),0)
-  assert.equal(await p.evaluate(()=>prefs.awards.length),87)
+  assert.equal(await p.evaluate(()=>prefs.awards.length),totalStars)
   await p.close()
   console.log('Games, retries, repeated awards, review list and saved progress')
 }
@@ -202,6 +204,7 @@ async function touch(){
   await swipe(a.x+a.width/2,a.y+a.height/2,18,17)
   assert.equal(await p.evaluate(()=>quiz.solved),false)
   await swipe(a.x+a.width/2,a.y+a.height/2,d.x+d.width/2,d.y+d.height/2)
+  await p.waitForSelector('.choice.right')
   assert.equal(await p.evaluate(()=>quiz.solved),true)
   await p.locator('[data-act=advance]').tap()
   const second=await p.evaluate(()=>task().key)
@@ -325,7 +328,7 @@ async function shelf(){
   const {p,click,screenshot,check}=await open(1280,800,'shelf')
   await check()
   await screenshot('default')
-  for(const [id,expected] of [['short',3],['long',7],['all',10]]){
+  for(const [id,expected] of [['short',3],['long',32],['all',35]]){
     await click('filter',id)
     assert.equal(await p.locator('.volume').count(),expected)
   }
@@ -404,10 +407,26 @@ async function layouts(){
   await p.close()
   console.log('Reader, cards, game and dialog on '+sizes.length+' screen sizes')
 }
+// Each file-mode page parses a large standalone book. Limit simultaneous
+// readers so navigation deadlines measure the app, not ten competing parses.
+function suite(){
+  const readers=ids=>ids.map(id=>()=>playback(id))
+  if(process.argv.includes('--detective'))return readers(books.slice(30).map((_,j)=>30+j))
+  if(process.argv.includes('--expansion'))return readers(Array.from({length:4},(_,j)=>10+4*Number(process.argv.at(-1))+j))
+  if(process.argv.includes('--new'))return readers([7,8,9])
+  if(process.argv.includes('--long'))return readers([3,4,5,6])
+  if(process.argv.includes('--sizes'))return [allBooks]
+  return [games,touch,...readers([0,1,2]),interactions,layouts,coached,allBooks,shelf]
+}
 try{
-  const jobs=process.argv.includes('--new')?[playback(7),playback(8),playback(9)]:process.argv.includes('--long')?[playback(3),playback(4),playback(5),playback(6)]:process.argv.includes('--sizes')?[allBooks()]:[playback(0),playback(1),playback(2),games(),interactions(),layouts(),touch(),coached(),allBooks(),shelf()]
-  const finished=await Promise.allSettled(jobs)
-  for(const r of finished)if(r.status==='rejected')errors.push(r.reason.stack)
+  const jobs=suite()
+  async function worker(){
+    while(jobs.length){
+      const run=jobs.shift()
+      try{await run()}catch(error){errors.push(error.stack)}
+    }
+  }
+  await Promise.all([worker(),worker(),worker()])
   if(errors.length)throw Error(errors.join('\n'))
   console.log('PASS')
 }finally{await browser.close()}

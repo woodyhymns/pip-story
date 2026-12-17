@@ -10,9 +10,15 @@
     "art": "node scripts/paint.mjs",
     "audio": "node scripts/audio.mjs",
     "test:web": "node scripts/web-test.mjs",
+    "art:cases": "node scripts/paint.mjs cases",
+    "test:cases": "node scripts/test.mjs --detective",
+    "test:library": "node scripts/test-library.mjs",
+    "art:library": "node scripts/paint.mjs expedition",
     "test:studio": "node scripts/test-studio.mjs",
     "check:audio": "node scripts/check-audio.mjs",
-    "test:pictures": "node scripts/test-game-images.mjs"
+    "test:pictures": "node scripts/test-game-images.mjs",
+    "test:resilience": "node scripts/test-resilience.mjs && node scripts/perf-local.mjs --verify",
+    "perf:local": "node scripts/perf-local.mjs"
   },
   "devDependencies": {
     "@fontsource/andika": "^5.3.1",

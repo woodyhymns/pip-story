@@ -1,0 +1,64 @@
+@giant|A Giant/in My Tent|Discovery|tent|shadow lamp mouse tent moon leaf|lamp moon tent|mouse lamp|1 4 7
+A giant with two round ears was waiting inside the tent.|帐篷里有个长着两只圆耳朵的巨人，正等在那里。|What shape are those ears?|shadow:595,242,1.76
+Fox whispered, “Come out.” The giant waved a paw as big as the moon.|狐狸小声说：“出来吧。”巨人挥了挥月亮那么大的爪子。|Would you go inside?|fox:369,295,.92 shadow:773,214,1.25,-14
+Fox lifted the flap. He found a lamp, a mouse and nothing else.|狐狸掀开门帘，只找到一盏灯和一只小老鼠。|Where did the giant go?|lamp:367,287,.94 mouse:630,330,.63 shadow:863,227,.96
+Mouse stepped closer to the lamp. Her shadow grew right over the roof!|老鼠往灯边走了走。她的影子一下子长到帐篷顶上去了！|What grew bigger?|lamp:335,302,.79 mouse:528,347,.52 shadow:812,213,1.64
+She stepped away from the lamp. The shadow shrank to the size of a sock.|她走远一点，影子缩得只有袜子那么大了。|What stayed the same size?|lamp:321,304,.75 mouse:695,333,.52 shadow:891,282,.57
+“Can I try?” Fox held up a leaf. A forest filled the tent.|“我能试试吗？”狐狸举起一片叶子。帐篷里长出了一片森林。|How many leaves did Fox need?|lamp:318,310,.74 leaf:516,239,.6 shadeleaf:795,225,1.53
+Mouse made a shadow bird. Fox made a shadow with enormous teeth.|老鼠变出一只影子鸟，狐狸变出一个满口大牙的影子。|What would your hands make?|shadebird:420,201,1.03 jaws:800,254,1.33
+By bedtime, the smallest mouse in camp was telling the biggest stories.|睡觉时，营地里最小的老鼠正在讲最大的故事。|Who was the giant all along?|lamp:313,324,.65 mouse:535,310,.73 shadow:820,215,1.32
+?4|What moved when the giant grew taller?|mouse|The mouse moved closer to the light.|lamp|The lamp stayed on the ground. Who took a step?|The mouse moved/closer to the lamp.
+?6|How could you make one leaf look like a tree?|I would hold it/near the light.
+!What looked like a giant in the tent?|shadow leaf lamp|What story could your shadow tell?|Use a lamp aimed at a wall with a grown-up. Make a tiny bird and a giant bird with the same hand.
+
+@answer|The Hill/That Said No|Discovery|valley|hill fox drum rock bird flag|hill tap drum|fox drum|1 4 7
+“May I play my drum here?” Fox called across the empty valley.|“我能在这里打鼓吗？”狐狸朝空荡荡的山谷喊道。|Who might answer Fox?|fox:379,283,.92 drum:566,330,.68 hill:845,288,1.07
+Nobody answered clearly. “Is that a no?” he called. “No!” said the hill.|没人答清楚。“是不行吗？”他喊。“不行！”山那边传来声音。|What word did the hill send back?|fox hill
+Fox tried the other hill. “Please?” A little voice came back. “Please!”|狐狸朝另一座山试了试。“求你啦？”一个小小的声音传回来：“求你啦！”|Does the voice sound familiar?|hill:391,267,1.06 fox:788,261,1.05
+A bird landed on a rock. “Ask a question that ends in yes.”|一只鸟落在石头上。“试着问一句，最后一个字是‘行’。”|Which word will come back?|bird:409,223,.77 rock:409,356,.87 fox:778,276,.99
+“Can you say yes?” shouted Fox. “Yes!” came the answer.|“你能说行吗？”狐狸大喊。“行！”声音传了回来。|Did the hill change its mind?|fox:360,274,.83 bird:588,175,.59 hill:825,291,.94
+Fox tapped his drum twice. Two softer taps came back from the hill.|狐狸敲了两下鼓，山那边传回两声轻轻的鼓响。|Tap the answer on your knees.|drum:389,283,1.04 waves:600,204,.67 hill:856,274,.98
+“An echo!” Fox grinned. His sound was bouncing off the rocky hill.|“是回声！”狐狸笑了。声音碰上石头山，又弹了回来。|Where did the sound start?|fox:362,255,1 waves:586,166,.71 rock:845,313,1.28
+That afternoon Fox gave a drum concert. His partner never missed a beat.|那天下午，狐狸开了场鼓乐会。他的搭档一拍都没落下。|Can you be his partner?|bird:352,265,.7 fox:611,206,1.04 drum:603,356,.8 waves:848,200,.64
+?3|Whose voice came back from the hill?|fox|Fox heard his own voice coming back.|bird|The bird has not spoken yet. Whose voice did Fox hear?|Fox heard/his own voice.
+?6|If Fox claps three times, what could come back?|I might hear/three softer claps.
+!What made two soft taps come back from the hill?|drum bird flag|Can you be an echo for someone?|Make a rhythm with your hands. Let a friend answer with the same rhythm, only softer.
+
+@float|The Sinking/Boat Club|Discovery|pond|boat pond frog leaf rock snail|boat rock frog|frog boat|2 5 8
+Frog promised to take Snail across the pond before the last lily closed.|青蛙答应蜗牛，要在最后一朵睡莲合拢前，带它过池塘。|Why are they in a hurry?|frog snail flower
+He rolled a lump of clay into a ball. “My first boat!” Plop.|他把一团黏土搓成球。“我的第一条船！”扑通。|Will that shape float?|frog:391,250,.97 clay:732,333,.71 splash:751,300,.95
+The ball sat beside a rock at the bottom of the pond.|黏土球挨着石头，沉在了池底。|Where did the clay end up?|under rock:419,341,1.23 clay:706,360,.65
+Frog fished it out with a leaf. The leaf was shaped like a bowl.|青蛙用叶子把球捞了上来。那片叶子就像一只碗。|What could Frog copy?|frog:374,272,.87 leaf:766,317,1.34 clay:736,234,.47
+He pressed the same clay flat, then curled up the edges. A boat!|他把同一团黏土压扁，再卷起边缘。一条船做好了！|What did Frog change?|snail:370,315,.71 clayboat:716,287,1.37
+Now the boat pushed more water aside before water could spill in.|这下水还没漫进来，船就能排开更多的水。|Can you find the dry middle?|clayboat:605,281,1.78
+Snail climbed aboard. Frog swam beside the boat, steering with a leaf.|蜗牛爬上小船。青蛙在旁边游，用叶子掌舵。|Who is doing the steering?|frog:353,322,.81 leaf:518,290,.59,38 snail:786,219,.69 clayboat:794,341,1.09
+They arrived just in time. The last lily closed around them like a tent.|他们赶得正好。最后一朵睡莲像帐篷一样，合拢在他们身边。|What would you name their boat?|flower:595,248,1.57 snail:520,298,.55 frog:712,271,.68
+?4|Which shape gave Frog the idea for a better boat?|leaf|The curved leaf could hold something above the water.|rock|The rock is still at the bottom. Look at the curved sides.|The leaf looks/like a little bowl.
+?6|What changed if Frog used exactly the same clay?|The clay is wider/and hollow now.
+!Who sailed across the pond in the clay boat?|snail frog rock|What could your little boat carry?|With a grown-up, try a ball of modelling clay and a wide bowl made of the same clay in shallow water.
+
+@lens|A Monster/on a Leaf|Discovery|garden|bug drop leaf flower sun snail|bug leaf sun|bug drop|1 4 8
+“Six giant legs!” squeaked Snail. “There is a monster on my leaf!”|“六条巨腿！”蜗牛尖叫道，“我的叶子上有只怪兽！”|What might have six legs?|snail:350,329,.78 leaf:760,294,1.43 ladybug:755,238,1.17 drop:754,212,1.28
+A drop of rain rolled away. The monster shrank into a little red bug.|一滴雨水滚开，怪兽缩成了一只小红虫。|Which two things moved or changed?|leaf:549,310,1.64 ladybug:556,232,.43 drop:842,341,.61,36
+Snail looked through another drop. One small spot filled his whole view.|蜗牛透过另一滴水看去，一个小斑点占满了视野。|Did the spot really grow?|snail:363,290,.86 ladybug:762,265,1.49 drop:766,240,1.49
+He slid the drop over a leaf. Green lines became winding roads.|他把水滴推到叶子上，绿色的细纹变成了弯曲的道路。|Can you trace a green road?|leaf:596,270,1.92 drop:645,236,1.08
+“A tiny magnifying glass!” said Snail. The curved water made things look bigger.|“一只小放大镜！”蜗牛说。弯弯的水面能把东西放大。|What else could we look at?|snail:417,295,1.14 drop:778,245,1.23
+Then the sun came out. The drop grew smaller and smaller.|太阳出来了。水滴越来越小，越来越小。|Can you find the last drop?|sun:349,147,.85 leaf:729,293,1.35 drop:750,246,.32
+“May I borrow your monster?” asked a voice from behind the flower.|“能借我看看你的怪兽吗？”花后传来一个声音。|Who do you think is speaking?|snail:378,319,.92 ladybug:845,214,.52 flower:726,268,1.17
+The little bug peered through a drop. “Help! A giant snail!”|小红虫透过一滴水看过去。“救命！一只巨大的蜗牛！”|Who is the monster now?|snail:502,269,1.54 drop:516,234,1.62 ladybug:882,293,.55
+?3|What rolled away just before the monster got small?|drop|The drop was like a little lens.|bug|The bug stayed there. What rolled off the leaf?|The drop made/the bug look big.
+?6|What might a bug see through a drop of water?|It might see/a very big snail.
+!What did the bug think was a giant at the end?|snail leaf flower|What tiny thing would you like to see up close?|Look at a leaf through a magnifying glass indoors. Draw one detail you could not see before.
+
+@magnet|The Key/Under the Dock|Discovery|dock|key magnet boat shell ribbon rock|rock boat shell|magnet key|1 5 8
+Clink! The key to the toy boat fell through a crack in the dock.|叮！玩具船的钥匙从码头的缝隙掉了下去。|Where did the key fall?|boat:405,242,1 key:727,390,.64,24
+Below the boards lay a brass button, a shell and a little steel key.|木板下面有一颗黄铜纽扣、一枚贝壳，还有一把小钢钥匙。|Which one do we need?|under button shell key
+Mia lowered a ribbon. The key was much too smooth to catch.|米娅垂下一根丝带。钥匙太滑了，怎么也套不住。|What could go on the ribbon?|mia:370,216,.93 ribbon:697,203,.91 key:752,404,.59
+A magnet on the boat held a paper flag in place. Mia had an idea.|玩具船上有块磁铁压着纸旗。米娅有主意了。|Which part might help her?|boat:570,309,1.47 flag:661,155,.58 magnet:535,258,.56
+She tested the magnet on a rock. Nothing. On a steel bell? Click!|她拿磁铁碰石头。没动静。再碰钢铃铛呢？咔嗒！|Which test made a sound?|rock:345,341,.76 magnet:655,174,.88 bell:698,341,.7
+Down went the magnet on the ribbon. It slid right past the shell.|磁铁系在丝带上垂了下去。它从贝壳旁边滑了过去。|What will it pick up?|under shell:360,335,.8 ribbon:641,133,.86 magnet:652,303,.79 key:855,380,.49
+Click! Up came the key. The shiny brass button stayed below.|咔嗒！钥匙上来了。亮闪闪的黄铜纽扣还留在下面。|Does every shiny thing stick?|magnet:615,161,.99 key:630,335,.83,25 button:888,378,.51
+Mia wound up the boat. This time she tied the ribbon to the key.|米娅给船上了发条。这一次，她把丝带系在钥匙上。|Why keep the ribbon there?|mia:344,267,.82 boat:662,332,1.06 ribbon:855,219,.52 key:863,296,.39
+?5|Which thing did the magnet attract in the test?|bell|The steel bell stuck to the magnet.|rock|The rock stayed still. Listen for the click.|The magnet pulled/the steel bell.
+?7|Why did the button stay behind even though it was shiny?|The button was brass/and the key was steel.
+!What pulled the key out from under the dock?|magnet ribbon shell|How could you keep a key from getting lost?|Draw a tool that can reach through a narrow gap. Explain how it would bring a key back.

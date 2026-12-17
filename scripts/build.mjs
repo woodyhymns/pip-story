@@ -1,7 +1,9 @@
+import {collection} from '../src/tales.mjs'
 import {readFileSync,readdirSync,writeFileSync,copyFileSync,mkdirSync,existsSync,rmSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {createCanvas,loadImage} from '@napi-rs/canvas'
 import assert from 'node:assert/strict'
+import {hasPictureInk} from '../src/picture-ink.mjs'
 import {lessons,coachLines} from '../src/lessons.mjs'
 import {spreadSpots} from '../src/scene-data.mjs'
 import {subtitles} from '../src/subtitles.mjs'
@@ -11,16 +13,18 @@ const toURI=(f,type)=>'data:'+type+';base64,'+readFileSync(f).toString('base64')
 const times=JSON.parse(read('assets/audio/timings.json'))
 const han=/\p{Script=Han}/u
 assert(han.test(subtitles.label))
-const clips={}
+const clips={},lineBytes={},cueEnds={}
 for(const [id,phrase] of Object.entries({...scripts(),...coachLines})){
   const path='assets/audio/'+id
-  assert.equal(JSON.parse(read(path+'.json')).phrase,phrase,'Update the audio for '+id)
+  const metadata=JSON.parse(read(path+'.json'))
+  assert.equal(metadata.phrase,phrase,'Update the audio for '+id)
+  if(/^(find|pack)-/.test(id))cueEnds[id]=metadata.times.at(-1)[2]
   clips[id]=path+'.mp3'
 }
 for(const [w,pieces] of Object.entries(blends)){
   assert.equal(pieces.join(''),w)
   assert(clips[w],w)
-  for(const ph of pieces)clips['sound-'+ph]='assets/sounds/'+({ll:'l',ck:'c'}[ph]||ph)+'.mp3'
+  for(const ph of pieces)clips['sound-'+ph]='assets/sounds/'+({ll:'l',ck:'c',ff:'f',gg:'g'}[ph]||ph)+'.mp3'
 }
 const imageDir='assets/art/'
 const images=Object.fromEntries(readdirSync(imageDir).filter(f=>f.endsWith('.webp')).map(f=>[f.slice(0,-5),imageDir+f]))
@@ -46,25 +50,36 @@ for(const b of books){
       assert(clips[t],t)
       assert(times[id][j][1]>times[id][j][0]&&(!j||times[id][j][0]>times[id][j-1][0]),'Order for '+id)
     }
+    lineBytes[id]=readFileSync(clips[id]).length
+    const portrait=await loadImage(images['small-'+id])
+    for(const image of [portrait,await loadImage(images[id])]){
+      assert(hasPictureInk(image,createCanvas(24,24)),'Blank story picture '+id)
+    }
     const c=createCanvas(182,150)
-    c.getContext('2d').drawImage(await loadImage(images['small-'+id]),0,0,182,150)
+    c.getContext('2d').drawImage(portrait,0,0,182,150)
     const thumb='work/thumbs/'+id+'.webp'
     writeFileSync(thumb,c.toBuffer('image/webp',74))
     images['thumb-'+id]=thumb
   }
 }
-// The pictures needed to play should never have to compete with background
-// downloads. Every game tile has a local copy in the first HTML response.
-const gameImages=new Set(['star','olive',...Array.from({length:8},(_,i)=>'bag'+i)])
+// Keep a compact copy of every cover and picture choice in the initial response.
+const instantImages=new Set(['star','olive','ladybug','glass',...Array.from({length:8},(_,i)=>'bag'+i)])
 for(const b of books){
-  for(const key of [...b.words,...b.targets,...b.question.slice(1)])gameImages.add(key)
-  for(const n of b.order||[])gameImages.add('thumb-'+b.id+n)
-  for(const [,,yes,no] of lessons[b.id])if(yes){gameImages.add(yes[0]);gameImages.add(no[0])}
+  instantImages.add('cover-'+b.id)
+  for(const key of [...b.words,...b.targets,...b.question.slice(1)])instantImages.add(key)
+  for(const n of b.order||[])instantImages.add('thumb-'+b.id+n)
+  for(const note of b.clues||[]){
+    instantImages.add('thumb-'+b.id+note.page)
+    assert(clips[b.id+'-clue-'+note.page])
+  }
+  for(const [,,yes,no] of lessons[b.id])if(yes){instantImages.add(yes[0]);instantImages.add(no[0])}
 }
 const smallArt={}
-for(const key of gameImages){
+for(const key of instantImages){
   const source=await loadImage(images[key])
-  const ratio=Math.min(1,240/Math.max(source.width,source.height))
+  assert(hasPictureInk(source,createCanvas(24,24)),'Blank game picture '+key+' (source)')
+  const edge=key.startsWith('cover-')?360:240
+  const ratio=Math.min(1,edge/Math.max(source.width,source.height))
   const c=createCanvas(Math.round(source.width*ratio),Math.round(source.height*ratio))
   const context=c.getContext('2d')
   context.drawImage(source,0,0,c.width,c.height)
@@ -72,10 +87,12 @@ for(const key of gameImages){
   let ink=0
   for(let n=3;n<pixels.length;n+=4)if(pixels[n]>100)ink++
   assert(ink>c.width*c.height*.025,'Empty game picture '+key)
-  smallArt[key]='data:image/webp;base64,'+c.toBuffer('image/webp',76).toString('base64')
+  const encoded=c.toBuffer('image/webp',76)
+  assert(hasPictureInk(await loadImage(encoded),createCanvas(24,24)),'Blank game picture '+key+' (embedded)')
+  smallArt[key]='data:image/webp;base64,'+encoded.toString('base64')
 }
 
-const app=['books.mjs','scene-data.mjs','lessons.mjs','icons.js','picture-gate.js','bookshelf.js','activities.js','coaching.js','app.js'].map(f=>read('src/'+f).replace(/^export /gm,'')).join('\n')
+const app='const collection='+JSON.stringify(collection.map(({book,frames,stops,breaks})=>({book,frames:frames.map(f=>({spots:f.spots})),stops,breaks})))+';\n'+['books.mjs','scene-data.mjs','lessons.mjs','icons.js','picture-ink.mjs','picture-gate.js','cases.js','bookshelf.js','activities.js','coaching.js','app.js'].map(f=>read('src/'+f).replace(/^import .*from '.*tales.mjs'$/gm,'').replace(/^export /gm,'')).join('\n')
 const fontLicense=['OFL.txt','Fredoka-OFL.txt'].map(f=>read('assets/fonts/'+f)).join('\n')
 const manifest={
   id:'./',start_url:'./bookshelf.html',scope:'./',name:'Pip & Pals',short_name:'Pip & Pals',lang:'en',
@@ -97,13 +114,13 @@ function asset(offline,path,type,out){
   resources.add(out)
   return out
 }
-const instant=new Set(["picnic0","apple","pip","one","red"])
+const instant=new Set(["olive-welcome","picnic0","apple","pip","one","red"])
 for(const offline of [true,false]){
   const art=Object.fromEntries(Object.entries(images).map(([k,p])=>[k,asset(offline,p,'image/webp','art/'+k+'.webp')]))
   const audio=Object.fromEntries(Object.entries(clips).map(([k,p])=>[k,asset(offline||instant.has(k)||k.startsWith('sound-'),p,'audio/mpeg','audio/'+k+'.mp3')]))
   const font=name=>asset(offline,'assets/fonts/'+name+'.woff2','font/woff2','fonts/'+name+'.woff2')
   const css=read('src/style.css').replace('__FONT__',font('andika')).replace('__TITLE__',font('fredoka')).replace('__GRAIN__',art.grain).replace('__LEFT__',art.left).replace('__RIGHT__',art.right).replace('__PLANK__',art.plank)
-  const payload='const {audio,art,times,subtitles,smallArt}='+JSON.stringify({audio,art,times,subtitles,smallArt:offline?{}:smallArt})+';'
+  const payload='const {audio,art,times,lineBytes,cueEnds,subtitles,smallArt}='+JSON.stringify({audio,art,times,lineBytes,cueEnds,subtitles,smallArt:offline?{}:smallArt})+';'
   new Function(payload+'\n'+app)
   const html=read('src/frame.html').replace('__CSS__',()=>css).replace('__ICON__',art.logo).replace('__APP__',()=>app)
    .replace('__MANIFEST__',offline?'':'<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">')
@@ -122,32 +139,37 @@ const variants=['paint','echo','tidepool','lanterns','machine']
 const contents=ext=>variants.map(key=>read('studio/'+key+'.'+ext)).join('\n')
 const gallery=read('studio/index.html')
   .replace('__SKETCH_CSS__',()=>contents('css')).replace('__SKETCH_JS__',()=>contents('js'))
-  .replace('__BOOKS__',()=>JSON.stringify(books.map(({id,title,stamp})=>({id,title,stamp}))))
+  .replace('__BOOKS__',()=>JSON.stringify(books.slice(0,10).map(({id,title,stamp})=>({id,title,stamp}))))
 mkdirSync('dist/studio',{recursive:true})
 writeFileSync('dist/studio/index.html',gallery)
 resources.add('studio/index.html')
 const hash=createHash('sha256').update(read('src/sw.js'))
-for(const f of resources)if(f!=='./')hash.update(f).update(readFileSync('dist/'+f))
-const rev=hash.digest('hex').slice(0,12)
-// The installed site uses ordinary page, audio and image URLs. Transfer them in a
-// few static bundles so a cold start doesn't depend on hundreds of requests.
+// Read each resource once. A pack digest protects installation. Individual
+// digests let a later retry repair just one file of this exact edition.
 mkdirSync('dist/bundles',{recursive:true})
-const groups=[]
-let bytes=0
+const bundles=[]
+let pieces=[],files=[],bytes=0
+const digestOf=body=>createHash('sha256').update(body).digest('hex')
+function flush(){
+  if(!files.length)return
+  const body=Buffer.concat(pieces)
+  const digest=digestOf(body)
+  const path='bundles/'+digest.slice(0,20)+'.bin'
+  writeFileSync('dist/'+path,body)
+  bundles.push({path,digest,files})
+  pieces=[];files=[];bytes=0
+}
 for(const f of resources){
   if(f==='./')continue
   const data=readFileSync('dist/'+f)
-  if(!groups.length||bytes+data.length>1024*1024){groups.push([]);bytes=0}
-  groups.at(-1).push([f,data.length])
+  if(bytes+data.length>1024*1024)flush()
+  hash.update(f).update(data)
+  files.push([f,data.length,digestOf(data)])
+  pieces.push(data)
   bytes+=data.length
 }
-const bundles=groups.map((files,i)=>{
-  const body=Buffer.concat(files.map(([name])=>readFileSync('dist/'+name)))
-  const digest=createHash('sha256').update(body).digest('hex')
-  const path='bundles/'+digest.slice(0,20)+'.bin'
-  writeFileSync('dist/'+path,body)
-  return {path,digest,files}
-})
+flush()
+const rev=hash.digest('hex').slice(0,12)
 writeFileSync('dist/sw.js',read('src/sw.js').replace('__VERSION__',rev).replace('__PACKS__',JSON.stringify(bundles)))
 console.log(bundles.length,'offline bundles for',resources.size,'resources')
 

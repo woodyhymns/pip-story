@@ -1,5 +1,12 @@
 // Book IDs are stable across releases. Shelf order is independent of saved reading progress.
-const shelfOrder=['kite','shell','seed','dot','hat','picnic','night','beat','case','rain']
+const shelfOrder=[...caseBooks.map(b=>b.id),'silver','parcelrun','kite','lens','shoes',
+  'dot','crumb','flight','float','hatch',
+  'shell','chime','sneeze','storm','seed',
+  'giant','boots','picnic','quiet','magnet',
+  'hat','redline','trail','answer','tent',
+  'whistle','beat','night','case','rain']
+const classicGenres={picnic:'Giggles',rain:'Adventure',night:'Adventure',hat:'Adventure',beat:'Giggles',seed:'Discovery',case:'Mysteries',kite:'Discovery',shell:'Mysteries',dot:'Mysteries'}
+const interests={Mysteries:'fox',Discovery:'magnet',Adventure:'plane',Giggles:'cake'}
 const shelfFilters={all:'All books',short:'Short stories',long:'Longer stories'}
 let filter='all',intent='story',shelfScroll=0
 const shelfColumns=()=>matchMedia('(max-width: 560px)').matches?2:matchMedia('(max-width: 760px)').matches?3:matchMedia('(max-aspect-ratio:9/10)').matches?4:5
@@ -16,12 +23,13 @@ function frontCover(id){
   const action=intent==='story'?(resume?'Continue on page '+(at+1):'Read story'):intent==='cards'?'Open words':'Play games'
   const mark=resume?`<span class="ribbon-marker" aria-hidden="true">${at+1}</span>`:complete?`<span class="done-mark">${icon('check',17)}</span>`:''
   return `<button class="volume" data-act="open-book" data-id="${id}" aria-label="${b.title}. ${action}. ${b.pages.length} pages." title="${b.title} · ${action}">
-    <span class="binding">${pic('cover-'+id,b.title)}${mark}</span>
+    <span class="binding"><span class="cover-title">${b.title}</span>${pic('cover-'+id,b.title)}${mark}</span>
   </button>`
 }
 function paintRows(){
   const ids=shelfOrder.filter(id=>{
     const b=books.find(item=>item.id===id)
+    if(filter in interests)return (b.genre||classicGenres[b.id])===filter
     return filter==='all'||(filter==='long')===!!b.long
   })
   const capacity=shelfColumns(),rows=[]
@@ -29,7 +37,13 @@ function paintRows(){
     const row=ids.slice(i,i+capacity)
     rows.push(`<div class="wood-row"><div class="book-row">${row.map(frontCover).join('')}</div><div class="board" aria-hidden="true"></div></div>`)
   }
-  $('.shelves').innerHTML=rows.join('')
+  $('.shelves').innerHTML=caseStrip(ids)+rows.join('')
+  for(const cover of $$('.volume img')){
+    // The printed title remains usable while decoding or if neither copy works.
+    loadPicture(cover).then(()=>{
+      if(cover.isConnected)cover.classList.add('cover-ready')
+    }).catch(()=>cover.remove())
+  }
   $('.shelves').dataset.columns=capacity
   $('.shelves').setAttribute('aria-label',ids.length+' books')
 }
@@ -39,6 +53,9 @@ function home(){
     <div class="shelf-heading">
       <h1 id="shelf-heading">${heading}<svg viewBox="0 0 48 46" width="38" height="38" aria-hidden="true"><path d="M6 25L10 2Q14 -1 18 4L11 26ZM17 28L35 8Q41 6 42 15L20 32ZM25 37L46 30L47 38L24 42Z" fill="#f4a925"/></svg></h1>
       <div class="filter-bar" role="group" aria-label="Story length">${Object.entries(shelfFilters).map(([id,label])=>`<button data-act="filter" data-id="${id}" aria-pressed="${id===filter}">${label}</button>`).join('')}</div>
+    </div>
+    <div class="interests" role="group" aria-label="Story topics">
+      ${Object.entries(interests).map(([id,artId])=>`<button data-act="filter" data-id="${id}" aria-pressed="${filter===id}">${pic(artId)}<span>${id}</span></button>`).join('')}
     </div>
     <div class="shelves" role="group"></div>
   </section>`
@@ -74,7 +91,7 @@ function chooseVolume(id){
   }
 }
 function filterShelf(id){
-  filter=id
-  $$('.filter-bar button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.id===filter)))
+  filter=filter===id?'all':id
+  $$('.library [data-act=filter]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.id===filter)))
   paintRows()
 }

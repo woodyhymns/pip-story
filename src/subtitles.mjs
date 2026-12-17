@@ -1,7 +1,9 @@
+import {translations} from './tales.mjs'
 // The English line is the key so a rewritten page cannot inherit the wrong translation.
 export const subtitles = {
   label: '中文',
   lines: {
+    ...translations,
     'Mia made a red kite with a long yellow tail.': '米娅做了一只红风筝，拖着长长的黄尾巴。',
     'She ran across the garden, but the kite bounced along the ground.': '她跑过花园，风筝却只在地上一跳一跳的。',
     'How could Mia find the wind if she could not see it?': '风看不见，米娅怎么才能找到它呢？',

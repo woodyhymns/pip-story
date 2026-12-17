@@ -1,0 +1,64 @@
+@whistle|Whale/Mail|Adventure|sea|whale shell crab boat star rock|shell crab rock|whale shell|1 4 7
+Crab kept a shop on a rock. One morning a whale ordered a whisper.|螃蟹在礁石上开了家店。一天早上，一头鲸鱼来订了一句悄悄话。|What could a whale whisper?|crab:357,224,.71 rock:367,363,.96 whale:806,281,1.04
+“My baby cannot sleep. Every time I sing, I wake the other whales.”|“我的宝宝睡不着。我一唱歌，就把别的鲸鱼都吵醒了。”|Can you sing very softly?|under whale:437,250,1.08 whale:831,339,.56
+Crab whispered into a shell and tied it to a little boat.|螃蟹对着贝壳说了句悄悄话，把贝壳绑在小船上。|How will the shell get there?|crab:353,281,.84 shell:744,239,.54 boat:736,346,1
+A wave tipped the boat. Down went the shell, past a sleepy starfish.|一个浪头掀翻小船。贝壳沉下去，经过一只睡眼朦胧的海星。|Where should Crab look?|under boat:386,119,.7,-33 shell:589,259,.77,23 star:826,367,.71
+Crab dived after it. The shell was closed, and something inside was snoring.|螃蟹追了下去。贝壳紧闭着，里面有什么在打呼噜。|Can a whisper snore?|under crab:398,202,.85,22 shell:777,307,1.21
+Out peeped a very cross little crab. “Please whisper! I just fell asleep.”|一只气呼呼的小螃蟹探出头。“小点声！我才刚睡着。”|Who else needs a nap?|under crab:356,319,.81 shell:737,292,1.22 crab:741,196,.51
+The whale heard him. She hummed so softly that only her baby stirred.|鲸鱼听到了。她轻轻地哼起来，只有宝宝动了动。|What did the whale do differently?|under whale:455,226,1.1 whale:803,316,.62 waves:678,193,.39
+By sunrise, both crabs were asleep. The baby whale was humming to them.|太阳升起时，两只螃蟹都睡着了。小鲸鱼正在哼歌给它们听。|Who is singing the lullaby now?|sun:631,126,.53 shell:381,321,.92 crab:324,272,.46 crab:472,293,.36 whale:799,288,.89
+?5|Where did that funny snoring sound come from?|shell|Something was sleeping inside the shell.|boat|The boat is above us. The noise is down here.|I heard snoring/inside the shell.
+?7|How can the whale sing without waking everyone?|She can hum/very softly.
+!Who sang to the crabs at sunrise?|whale crab star|Could you send someone a whisper?|Sit close together and pass along a short, silly message. Did it arrive the way it started?
+
+@flight|Last Flight/to Bed|Adventure|room|plane moon bear window pillow star|moon star bed|bear plane|1 4 8
+Bear could not sleep until he had said good night to the moon.|小熊一定要跟月亮说过晚安才睡得着。|Who is Bear waiting for?|bear window pillow
+But the moon was behind a cloud. Bear folded a paper plane.|可月亮躲在云后面。小熊折了一架纸飞机。|What could a plane carry?|bear:380,281,.88 plane:769,232,1.08,-9
+He wrote two words on the wing and launched the plane from his pillow.|他在机翼上写下两个词，从枕头上放飞了飞机。|Can you guess the two words?|plane:584,184,1.46,-12 pillow:614,393,1.04
+It swooped under the chair and landed in a mountain of socks.|飞机掠过椅子下面，落在了袜子山里。|Did it get anywhere near the moon?|sock:403,313,.8,-32 sock:613,324,.98,17 sock:803,300,.88,-11 plane:559,201,.84,23
+Bear tried again. This time the plane sailed right past the window.|小熊又试了一次。这回飞机正好从窗前飞过。|What can Bear see outside now?|window:683,239,1.31 plane:549,199,.89,-7 bear:351,321,.72
+A corner caught in the curtain. A silver beam slid across the wing.|机翼一角挂住了窗帘。一束银光滑过机翼。|Where might the light come from?|window:587,234,1.34 moon:500,172,.48 plane:726,304,.91,27
+“Good night,” whispered Bear. The moon had found his plane after all.|“晚安。”小熊轻声说。月亮终究还是找到了他的飞机。|Who came to visit whom?|moon:420,161,.66 plane:583,325,.72 bear:842,283,.91
+In the morning, a warm golden dot sat on his pillow. A reply from the sun.|清晨，枕头上停着一枚暖暖的金色圆点。是太阳的回信。|What might the sun have written?|dawn bear:357,272,.86 pillow:754,328,1.32 gold:753,308,.61 sun:851,107,.42
+?4|Where did the first flight end?|sock|The plane landed in a pile of socks.|moon|The plane never made it out of the room.|It landed/in the socks.
+?7|How did the message reach the moon without flying outside?|The moonlight came/in through the window.
+!What left a golden reply on the pillow?|sun star plane|Who would you send a good night note to?|Fold a small paper plane together. Pick a soft landing spot and send a two word message.
+
+@storm|The Lighthouse/with No Light|Adventure|storm|boat lamp owl rock bell rain|boat bell rock|owl lamp|1 4 7
+Every evening, Owl lit a lamp to guide one little boat home.|每天傍晚，猫头鹰都点亮一盏灯，为一条小船引路回家。|What helps the boat find home?|towerlight:374,250,1.06 lamp:371,139,.37 boat:808,342,.81
+Tonight the rain came sideways. The lamp flickered once and went out.|今晚的雨横着打来。灯闪了一下，熄灭了。|Can the boat still see the light?|rain:449,152,1.02,24 owl:605,286,.86 darklamp:854,267,.82
+Through the rain Owl could hear the boat, but she could not see it.|隔着雨幕，猫头鹰听得见小船，却看不见它。|What could travel through the rain?|owl:406,266,1.09 waves:684,151,.62 rain:851,210,.87,26
+Outside, waves crashed over a rock. Inside, a little brass bell began to roll.|外面，浪花拍打礁石。屋里，一只小铜铃滚了起来。|What could Owl use instead of light?|rock:401,338,1.16 splash:400,268,1.08 bell:779,315,1.04,33
+Owl took the bell to the safe side of the bay and rang it twice.|猫头鹰把铃带到海湾安全的一侧，摇了两下。|How many times did she ring?|owl:441,253,1.19 bell:735,262,.92,18
+Two whistles answered. She rang again. The whistles grew louder.|两声汽笛回应了她。她又摇铃，汽笛声更响了。|Is the boat coming closer?|bell:347,257,.84,-15 waves:568,166,.64 boat:872,329,.59
+The boat slid past the rock into calm water. A small wing waved.|小船绕过礁石，滑进平静的水面。一只小翅膀挥了挥。|Who might be coming home?|rock:365,343,.83 boat:750,335,1.22 owl:729,187,.5
+“Hello, Mum!” The little owl held up a box. Inside was a new lamp.|“妈妈！”小猫头鹰举起一个盒子。里面正是一盏新灯。|What will they use tomorrow?|dawn owl:347,250,1.03 parcel:606,362,.71 lamp:601,206,.77 owl:846,302,.74
+?4|What can the sailor hear even when the light is out?|bell|A bell sends a sound through the rain.|lamp|The lamp gives light. What makes a ringing sound?|The sailor can hear/the bell.
+?6|How can Owl tell the boat is getting closer?|The whistles sound/louder now.
+!Who was bringing a new lamp home?|owl boat bell|What signal could mean I am here?|Make up two sounds for hello and one for goodbye. Try a conversation with no words.
+
+@redline|The Train/Under the Rug|Adventure|room|train bear bridge sock rock flag|train flag red|train bear|1 5 7
+Every night a red train ran from the bed to the bookshelf.|每晚，一列红色火车从床边开往书架。|Where will the train stop?|train:606,301,1.48 bear:310,213,.56
+Tonight Bear had a ticket for a new stop. It said, “Under the rug.”|今晚小熊拿到了一张去新车站的票，票上写着“地毯下面”。|What could be under there?|bear:416,256,1.13 ticket:761,291,.97,-12
+The train slipped into a tunnel. A striped sock hung across the track.|火车钻进隧道。一只条纹袜子横在轨道上。|Why must the driver stop?|tunnel train:388,317,.88 sock:766,223,1.04,38
+Bear pulled the sock. A whole river of lost buttons came tumbling out!|小熊拽了一下袜子，一整条河的失踪纽扣滚了出来！|Can a train cross that river?|tunnel bear:356,259,.89 sock:606,206,.87,124 buttons:740,365,1.38
+“Build a bridge!” called Bear. He balanced two books on a pair of shoes.|“搭座桥！”小熊喊道。他把两本书架在一双鞋上。|Which part needs to be flat?|tunnel boot:368,356,.73 boot:824,356,.73 book:600,232,1.31
+The train climbed the bridge. Halfway across, something tugged at his coat.|火车爬上桥。刚到桥中央，有什么拽了拽小熊的外套。|What might be pulling him?|tunnel bridge:610,355,1.64 train:559,208,.88 bear:737,148,.53
+A little blue button! It fitted the empty hole on his coat exactly.|一颗小蓝纽扣！它刚好能补上外套缺的那一颗。|Whose lost button was it?|tunnel bear:525,249,1.36 button:531,325,.43
+At breakfast Bear had a new job. “Lost and found! Next stop, the sofa!”|早餐时小熊有了新工作。“失物招领！下一站，沙发！”|What might they find there?|dawn bear:372,243,.9 button:378,300,.34 train:760,319,1.09 flag:825,160,.56
+?4|What was holding all the lost buttons?|sock|The buttons tumbled out of the striped sock.|train|The train brought Bear. Which thing did he pull?|The buttons fell/out of the sock.
+?7|How did Bear know the blue button belonged to him?|It fitted the hole/in his coat.
+!What did Bear build to cross the buttons?|bridge train sock|Where do lost things go in your home?|Make a railway with books on the floor. Invent two surprising stops and give each one a name.
+
+@parcelrun|A Dragon/in the Post|Adventure|town|dragon parcel wing egg clock door|egg bell red|dragon parcel|1 4 8
+Dot had one rule. Never open a parcel. Then a parcel sneezed.|小机器人点点有一条规矩：绝不拆包裹。可有个包裹打了个喷嚏。|What would you do if a box sneezed?|robot:370,265,1.03 parcel:765,303,1.11,-11
+A green egg poked through the paper. A nose poked through the egg.|一颗绿蛋顶破了包装纸。一个鼻子又顶破了绿蛋。|What might hatch next?|parcel:600,342,1.27 egg:608,194,.95 nose:634,164,.42
+Out came a dragon no bigger than a clock. “Mum?” it asked Dot.|一条只有钟那么大的小龙钻了出来。“妈妈？”它问点点。|Does Dot look like a dragon?|robot:342,262,.91 dragon:625,316,.71 clock:860,279,.68
+The label on the parcel showed a red door with a golden wing.|包裹的标签上画着一扇红门，门上有金色翅膀。|Which two clues should we remember?|parcel:581,273,1.56 wing:639,273,.33
+The first red door had a bell. The second had a clock.|第一扇红门上有铃铛。第二扇门上有钟。|Which clue is missing from both doors?|redDoor:387,262,1.13 bell:390,229,.42 redDoor:822,262,1.13 clock:823,225,.43
+Then the little dragon sneezed. A golden wing reached over the garden wall.|这时小龙打了个喷嚏。一只金色的翅膀越过了花园墙。|Who might be on the other side?|garden dragon:375,318,.86 wing:752,185,1.37 wall:763,363,1.23
+There was the third door! Beside it stood a dragon bigger than a bus.|第三扇门在那儿！旁边站着一条比公共汽车还大的龙。|How do you know they belong together?|garden redDoor:333,280,.83 wing:334,249,.38 dragon:756,225,1.48 dragon:511,352,.51
+Dot delivered the empty parcel. Both dragons climbed in. Well, one foot did.|点点送到了空包裹。两条龙都往里面爬。好吧，大龙只装进了一只脚。|How big a box would Mum need?|garden dragon:713,156,1.59 parcel:598,359,1.05 dragon:469,318,.55 robot:288,320,.65
+?5|What sign would make Dot stop searching?|wing|The golden wing matches the clue on the parcel.|clock|The clock is on the second door. Check the label again.|I would look for/a golden wing.
+?7|Why did Dot deliver an empty box?|The baby dragon/had already hatched.
+!What was inside the parcel before the dragon hatched?|egg clock bell|How would you send a parcel to a dragon?|Design a label for a dragon who cannot read. Ask someone to find the right door using your picture clues.

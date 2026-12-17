@@ -1,3 +1,4 @@
+import {collection} from './tales.mjs'
 // A prompt, two possible answers with different feedback, and a speaking model.
 // A question without choices invites an open prediction. It never grades speech.
 export const lessons={
@@ -79,7 +80,9 @@ export const lessons={
   ]
 }
 // Each split is a natural place to pause, with its own spoken recording.
+for(const {book,stops} of collection)lessons[book.id]=stops
 const cuts={
+  ...Object.fromEntries(collection.flatMap(item=>item.breaks)),
   kite3:[4],kite5:[4],kite7:[3],shell2:[6],shell4:[3],shell6:[6],dot2:[3,6],dot5:[5],dot8:[5],
   picnic2:[3],picnic4:[2,6],rain1:[3],rain3:[3],night2:[2,5],night5:[4],
   hat2:[3],hat4:[3,6],hat7:[2,5],beat3:[4],beat5:[5],beat7:[4,8],

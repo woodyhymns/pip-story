@@ -992,7 +992,10 @@ button.volume{position:relative;isolation:isolate;width:15.85%;border-radius:3% 
 .volume:after{content:'';position:absolute;inset:2% -1.3% -.3% 3.5%;background:repeating-linear-gradient(to right,#e6d3ad 0px,#fff7e4 1.7px,#fff6de 2.5px);border:1px solid #a5643e70;border-bottom:3px solid #7f4524a3;box-shadow:3px 3px 2px #65320e2e,5px 6px 9px #64370e1b;border-radius:0 4% 4% 2%;z-index:-1}
 .binding,.binding>img,.binding:after{position:absolute;inset:0;height:100%;width:100%;border-radius:3.3% 4.7% 4.7% 3.3% / 2.7% 3.7% 3.7% 2.7%}
 .binding{display:block;box-shadow:0 2px 1px #65351d6b,0 7px 13px #61371429,4px 0 11px #61371417}
-.binding>img{object-fit:cover}
+.cover-title{display:grid;place-items:center;width:100%;height:100%;padding:12% 8%;border-radius:inherit;background:#f5db9e;color:#483424;font-size:clamp(15px,1.7vw,23px);line-height:1.15;text-wrap:balance}
+.volume:nth-child(even) .cover-title{background:#bbdfdc;color:#234957}
+.binding>img{object-fit:cover;visibility:hidden}
+.binding>img.cover-ready{visibility:visible}
 .binding:after{content:'';background:linear-gradient(90deg,#2b160c56 0%,#ffffff54 1.5%,#ffffff0c 4%,#24120840 5.4%,#ffffff42 6.1%,#ffffff00 9%,#ffffff00 97%,#ffffff16 98%,#3d140522);box-shadow:inset 0 2px 1px #fff9,inset 0 -3px 2px #5d351e3e,inset 0 0 0 1px #62270923}
 .ribbon-marker,.done-mark{position:absolute;display:flex;align-items:center;justify-content:center;z-index:2;top:-2px;right:6%;width:17%;height:19%;font:600 clamp(14px,1.42vw,21px) Fredoka;color:white}
 .ribbon-marker{background:#c63720;text-shadow:0 1px #871e18;padding-bottom:5%;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
@@ -1058,3 +1061,103 @@ button.volume{position:relative;isolation:isolate;width:15.85%;border-radius:3% 
 .task .choice>img,.task .clue>img,.order-pictures img,.flash img,.coach-choices img{display:block;min-width:0;max-width:100%;object-fit:contain}
 .task .clue{width:min(70%,330px)}
 .order-pictures img{object-fit:cover}
+.illustration-status{position:absolute;inset:0;z-index:1;display:grid;align-content:center;justify-items:center;gap:14px;background:linear-gradient(155deg,#d9eee3,#f7efd4);text-align:center;font-size:clamp(15px,2vw,22px);color:#426142}
+.stage[data-illustration=loading] .illustration-status:before{content:"";width:28px;height:28px;border-radius:50%;border:5px solid #bfd6ab;border-top-color:#568533;animation:loadPictures .85s linear infinite}
+.stage[data-illustration=ready] .scene{animation:arrive .22s ease-out}
+@media(prefers-reduced-motion:reduce){.stage[data-illustration=ready] .scene{animation:none}}
+.reader-note{position:absolute;bottom:6%;left:50%;translate:-50% 0;padding:7px 15px;background:#fffdf4f5;color:#38582a;border-radius:30px;font:600 clamp(14px,1.6vw,19px) Fredoka;pointer-events:none;white-space:nowrap;box-shadow:0 2px 8px #40261422}
+.reader .skip[data-act=next]{flex-direction:column;gap:0;background:#e4efca;color:#39652b;box-shadow:0 4px #b5cf89}
+.skip[data-act=next] span{font:600 14px/1 Fredoka;order:1}
+.skip[data-act=next] svg{margin-top:-3px}
+@media(min-width:651px){
+  .reader .controls{column-gap:clamp(10px,1.5vw,24px)}
+}
+@media(orientation:landscape) and (min-width:901px) and (min-height:701px){
+  .long-read .controls{width:min(91vw,1160px,132svh);left:50%;translate:-50% 0}
+}
+@media(orientation:landscape) and (max-height:500px){
+  .skip[data-act=next] span{display:none}
+  .skip[data-act=next] svg{margin-top:0}
+}
+.task .choice.listening-pick{background:#e1f3ff;border-color:#3781b0;box-shadow:0 4px #76abca}
+.task .choice.wrong:has(.tried-word){opacity:1;border-style:dashed}
+.task .choice.wrong img{opacity:.7}
+.tried-word{position:absolute;bottom:4%;left:50%;translate:-50% 0;background:#fff7dfed;border-radius:10px;padding:2px 9px;color:#655235;font-size:clamp(14px,1.62vw,20px)}
+.task .feedback{color:#685939;font-weight:600}
+@media(orientation:landscape) and (max-height:500px),(max-width:420px){
+  .tried-word{font-size:12px;line-height:1.25;padding:1px 4px}
+}
+
+/* Four illustrated topic buttons stay in reach on a small screen. */
+.library .shelf-heading{margin-bottom:clamp(10px,2svh,20px)}
+.interests{display:flex;gap:clamp(12px,2.2vw,34px);margin:0 2.9% clamp(21px,3.4svh,39px)}
+.interests button{display:flex;align-items:center;gap:8px;padding:4px 15px 5px 7px;min-height:46px;border-radius:30px;color:#68432b;background:#fce4be;font:600 clamp(16px,1.35vw,20px) Fredoka;box-shadow:inset 0 -3px #783b0911}
+.interests button:nth-child(2){background:#dceecb;color:#355932}
+.interests button:nth-child(3){background:#d3e9ee;color:#235375}
+.interests button:nth-child(4){background:#f9dbd9;color:#893c39}
+.interests button[aria-pressed=true]{outline:3px solid currentColor;outline-offset:2px}
+.interests img{width:37px;height:37px;object-fit:contain;transform:rotate(-9deg)}
+@media(max-width:760px){
+ .interests{justify-content:center;gap:8px;margin-inline:0}
+ .interests button{font-size:15px;gap:3px;padding-inline:6px}
+ .interests img{width:29px;height:29px}
+}
+@media(max-width:560px){
+ .interests{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .interests button{flex-direction:column;justify-content:center;border-radius:16px;font-size:clamp(12px,3.52vw,16px);padding:5px 0 9px;gap:0}
+ .interests img{height:33px;width:34px}
+ .interests button[aria-pressed=true]{outline-width:2px;outline-offset:1px}
+}
+.clue-ring{position:absolute;display:block;top:50%;left:50%;border:3px solid #ffffeb;box-shadow:0 1px 4px #4160744a;border-radius:50%;width:120%;aspect-ratio:1;opacity:0;pointer-events:none}
+/* A paper tag introduces the five cases. The shelf keeps every cover
+   available to the ordinary length / topic filters and the browser Back key. */
+.case-series,.case-series span,.case-series button,.case-notes,.next-case,.case-entry,.case-entry button{display:flex;align-items:center}
+.case-series{margin:0 2.9% 20px;gap:18px;color:#194a52}
+.case-series:after{content:"";flex:1;border-bottom:2px dashed #c7b78c;order:1}
+.case-series span{gap:9px;font:700 25px/1.1 Fredoka}
+.case-series em{font:600 15px Fredoka;color:#886036;white-space:nowrap;padding-left:5px;border-left:2px solid #d6cba7}
+.case-series img{width:34px;height:34px}
+.case-series button{background:#155861;color:#fffcdd;gap:7px;padding:0 16px;border-radius:99px;font:600 17px Fredoka;min-height:39px;order:2;box-shadow:0 3px #0e3c44}
+.case-notes{position:absolute;z-index:2;bottom:6%;right:2%;min-height:44px;background:#ffdf82;border-radius:32px;color:#41342c;font:600 18px Fredoka;padding:4px 13px 5px 7px;gap:4px;box-shadow:0 3px #c57e34,0 6px 12px #49241a3b}
+.case-notes img{width:33px;height:33px}
+.spot.evidence i{background:#fff7c4;border-color:#ae651e;box-shadow:0 0 0 5px #ffd348,0 2px 10px #5425127d}
+.spot.evidence i:before{border-color:#ffc11a}
+.spot.logged i{background:#368450;border-color:white;box-shadow:0 0 0 4px #fbd240}
+.spot.logged i:after{content:"";position:absolute;inset:2px 1px 3px 2px;border:solid white;border-width:0 0 2px 2px;transform:rotate(-45deg)}
+.case-paper h3{color:#17585b;font:600 23px Fredoka}
+.case-paper p{margin:9px 0 18px;font-size:16px;line-height:1.5}
+.case-entry{gap:10px;border-top:2px dashed #e5cfad;padding-block:11px}
+.case-entry button:first-child{flex:1;justify-content:flex-start;text-align:left;font:600 18px/1.2 Fredoka;color:#194a52}
+.case-entry button span{flex:1}
+.case-entry small{display:block;color:#916536;font:600 14px Fredoka;margin-bottom:4px}
+.case-entry i,.case-entry img{flex:none;display:grid;place-items:center;border-radius:13px;background:#ffde8a;width:73px;height:60px;font:700 29px Fredoka;color:#965b33}
+.case-entry .circle{background:#dceecb;width:41px;height:41px}
+.next-case{margin:19px auto 0;padding:12px 14px;gap:10px;border-radius:18px;color:#194c55;background:#dceff2;font:600 18px Fredoka}
+.next-case span{color:#477277;font-size:15px}
+@media(max-width:560px){
+ .case-series{gap:8px;margin:0 1% 19px}
+ .case-series span{font-size:20px;gap:6px}
+ .case-series img{width:29px;height:29px}
+ .case-series em{display:none}
+ .case-series button{font-size:15px;min-height:36px;padding:0 11px}
+ .case-notes{font-size:14px;min-height:34px;gap:3px;padding:2px 8px 3px 4px}
+ .case-notes img{width:24px;height:24px}
+ .case-entry img,.case-entry i{width:54px;height:46px}
+ .case-entry button:first-child{font-size:16px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ .case-notes{min-height:30px;font-size:14px;padding:3px 8px}
+ .case-notes img{width:24px;height:24px}
+}
+@media(max-width:650px) and (orientation:portrait){
+ .long-read .progress:has(button:nth-child(12)){gap:6px;max-width:100%}
+ .long-read .progress .dots:has(button:nth-child(12)) button{width:clamp(16px,5.25vw,29px);min-width:16px}
+ .long-read .progress .dots:has(button:nth-child(12)) img{width:23px}
+}
+
+/* The sister's two short signals and one long signal. */
+.light-code{width:14%;aspect-ratio:1;background:radial-gradient(circle,#fffdd6 3%,#ffe164b8 27%,#ffcf0400 68%);opacity:0;border-radius:50%}
+@keyframes winkCode{0%,4%,17%,24%,37%,44%,81%,100%{opacity:0} 8%,13%,28%,33%,49%,75%{opacity:.96}}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) .stage:not([data-illustration=loading]) .light-code{animation:winkCode 4.1s ease-in-out .4s 2}
+}

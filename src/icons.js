@@ -21,6 +21,7 @@ function icon(name,size=24){
   return `<svg class="i-${name}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${glyphs[name]}</svg>`
 }
 function pic(key,alt='',cls=''){
+  if(key==='bug'&&book().id==='lens')key='ladybug'
   const source=smallArt[key]||art[key]||art[word(key)]
   return `<img data-art="${key}" src="${source}" draggable="false" alt="${alt}" class="${cls}">`
 }

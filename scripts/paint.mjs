@@ -654,6 +654,7 @@ const stickers={
 }
 const args=process.argv.slice(2)
 if(!args.length||args.includes('story')||args.includes('portrait'))for(let b of books)for(let i=0;i<b.pages.length;i++){
+  if(b.genre)continue
   if(args.includes('worlds')&&!independent(b.id))continue
   if(args.includes('new')&&!b.long)continue
   if(!args.includes('portrait')){portrait=false;start(1200,520,b.long?1.25:1.5);scene(b.id,i);finish(b.id+i,b.long?76:81)}
@@ -699,4 +700,14 @@ if(!args.length||args.includes('covers')){
     seed=205;start(460,588,1);draw();finish('cover-'+name,86)
   }
   start(1540,52,1);covers.plank();finish('plank',91)
+}
+
+if(!args.length||args.includes('expedition')){
+ const {drawCollection}=await import('./expedition.mjs')
+ drawCollection({group,shape,oval,dot,line,shadow,tint,ctx:()=>ctx,cast:{...stickers,...longer.stickers,...worlds.stickers},cloud,daisy,r,pick,halo,spark,leaf,stem,start,finish,seed:x=>{seed=x},eye,cheeks,grin,daub})
+}
+
+if(!args.length||args.includes('cases')){
+ const {caseArt}=await import('./case-art.mjs')
+ caseArt({group,shape,oval,dot,line,shadow,tint,ctx:()=>ctx,cast:{...stickers,...longer.stickers,...worlds.stickers},cloud,daisy,r,pick,halo,spark,leaf,stem,start,finish,seed:x=>{seed=x},eye,cheeks,grin,daub,inside})
 }

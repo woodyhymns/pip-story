@@ -1,0 +1,89 @@
+@foxcart|The Empty/Hook|Mysteries|square|star cart bell ribbon wheel fox|star bell cart|fox star|1 6 11
+Every winter, a golden star lit the way to the midnight picnic.|每年冬天，金色星灯都会照亮通往午夜野餐会的路。|Can you spot the light?|square fox:380,293,.98 star:697,147,.93 basket:835,353,.65
+Tonight the bell rang once. The crowd looked up. No star!|今晚，钟声响了一下。大家抬头一看，星灯不见了！|Where should the star be?|square owl:327,286,.74 hook:617,148,.84 bell:842,241,.85
+“Somebody stole it!” cried Owl. Detective Fox put away his sandwich.|“有人偷走了它！”猫头鹰喊道。狐狸侦探收起了三明治。|Do we know that yet?|square owl:366,265,.95 fox:753,244,1.26 sandwich:625,329,.44
+“First we look. Then we guess.” Something red fluttered on the hook.|“先观察，再猜想。”挂钩上有什么红东西在飘。|Find the little scrap of red.|close hook:552,194,1.23 +torn:607,337,1.04
+Fox found the other end of the ribbon beside two long muddy lines.|狐狸在两道长长的泥印旁找到了丝带的另一端。|Follow those lines with your finger.|lane tracks:662,341,1.56 torn:433,274,.76,37 detective:840,172,.77
+“Train tracks!” said Owl. “A very small train,” said Fox. “Look closer.”|“火车轨道！”猫头鹰说。“那可真是辆迷你火车，”狐狸说，“再仔细瞧瞧。”|How far apart are the lines?|lane owl:368,183,.76 tracks:668,316,1.72 glass:762,241,.73,23
+One line had a little gap that kept coming back.|有一道泥印每隔一段，就会出现一个小缺口。|Can you find the gap that repeats?|close +tracks:580,264,2.21 glass:871,319,.77,17
+The baker had a pie cart with a chip in one wheel.|面包师的馅饼车，有个轮子恰好缺了一小块。|Which wheel could make that mark?|square bear:311,277,.94 cart:698,273,1.13 +wheel:798,360,.58
+Fox rolled a chipped button through mud. Line, gap, line, gap!|狐狸把一颗缺角的纽扣滚过泥地。印子、空隙、印子、空隙！|Can you clap that pattern?|close button:353,198,.93,17 tracks:692,328,1.43
+A gust shook the bell. Its ribbon snapped and the bell dropped straight down.|一阵风吹得铃铛直晃。丝带断了，铃铛直直地掉了下去。|What could have happened to the star?|square torn:657,132,.61 bell:647,279,.76,18 wind:399,182,.84 fox:876,332,.7
+“If the cart was underneath…” Fox raced down the hill to the river.|“如果车子当时就在下面……”狐狸冲下山坡，跑向河边。|What might be in the cart?|lane foxrun:426,243,1.02 tracks:747,363,1.27
+There stood the empty cart. Across the water, two golden stars winked back.|车子就停在那儿，空空的。水那边，却有两颗金星在闪烁。|One star went missing. Why can we see two?|river cart:390,313,.89 star:814,168,.56 reflection:814,363,.57
+?4|Which clue might tell us how the star was hanging?|ribbon|That torn ribbon could have held the star up.|bell|The bell makes a sound. Look for something we could tie.|It hung/from a red ribbon.
+?7|What would leave a gap in the same place on every turn?|A broken wheel/could make that mark.
+?10|What could have caught the falling star?|cart|The open cart was parked under the light.|fox|Fox was eating. What was waiting under the star?|The star fell/into the cart.
+!What left the repeating gaps in the mud?|wheel bell ribbon|How would you test the wheel idea?|Draw two tracks. Leave a small gap at every third finger tap. Ask a partner which wheel needs fixing.
+
+@foxriver|Two Stars,/One Boat|Mysteries|river|net star bridge flag boat fox|boat star flag|fox boat|2 6 10
+Detective Fox counted two stars across the river. Owl counted three.|狐狸侦探数到河对岸有两颗星，猫头鹰却数到了三颗。|Where is the extra star?|river owl:329,233,.8 star:789,182,.65 reflection:790,372,.61 skyStar:561,89,.29
+“That one belongs to the sky,” said Fox. “Watch the other two.”|“那颗是天上的，”狐狸说，“盯住另外两颗。”|Which lights are moving together?|river fox:351,293,.93 star:750,164,.57 reflection:749,373,.56 skyStar:511,71,.22
+When the top star moved left, the bottom star moved left too.|上面的星星往左，下面的星星也跟着往左。|Can you move both hands that way?|river star:523,162,.87 reflection:524,372,.84 owl:859,189,.77
+A fish jumped. The bottom star broke into a hundred pieces!|一条鱼跳了起来。下面的星星一下碎成了上百片！|Tap the broken light.|river star:632,153,.76 +fragments:613,361,1.27 fish:815,274,.71,-19
+The water grew still. The pieces joined up again without any glue.|水面平静下来。那些碎片不用胶水就拼回去了。|Which star was a reflection?|river fox:346,281,.93 star:704,153,.79 reflection:704,371,.77
+“Only one real lamp,” said Fox. “And it is sailing away!”|“只有一盏是真的，”狐狸说，“而且它正漂走！”|What is carrying the lamp?|river ferry:648,266,1.4 star:712,219,.56 reflection:681,411,.42
+Two boats went under the bridge. One had a red flag, one a blue flag.|两条船驶过桥下。一条挂红旗，另一条挂蓝旗。|Look carefully under each flag.|river bridge:612,214,2.02 redboat:394,330,.71 blueboat:843,330,.71
+Owl saw a net hanging from the boat with the blue flag.|猫头鹰看见蓝旗船上垂着一张网。|Find the net beside the boat.|river owl:333,187,.72 blueboat:697,228,1.22 +net:840,344,.72
+In the net was a piece of red ribbon, wet from the river.|网里缠着一截从河里捞起的湿红丝带。|Who found a ribbon earlier?|close net:572,268,1.6 +torn:612,246,.83,-23 drop:819,305,.41
+Fox crossed the bridge. “Did you catch a star?” he asked the captain.|狐狸跑过桥。“你捞到一颗星了吗？”他问船长。|What would you ask the captain?|river fox:372,284,.93 captain:817,246,.91 bridge:601,370,.76
+“Right below the pie cart! I packed it safely in a striped box.”|“就在馅饼车下方捞到的！我把它稳稳装进了条纹箱子。”|Remember the pattern on that box.|pier captain:345,243,.95 crate:721,317,1.17 star:757,198,.66
+“Where is the box now?” A train whistled. The captain pointed up the hill.|“箱子现在在哪儿？”火车汽笛响了。船长指向山坡。|Can you hear where our next case begins?|pier fox:348,312,.82 train:759,155,.84 waves:906,106,.47
+?4|Which thing made the lower star break into pieces?|fish|The fish made ripples in the water.|bridge|The bridge stayed still. Who just jumped?|A fish jumped/and made ripples.
+?6|How can one light look like two lights?|The water shows/a reflection of the light.
+?9|What links this boat to the missing lamp?|ribbon|The wet ribbon matches the one on the hook.|flag|The flag tells us which boat. What came out of the river?|I found a ribbon/in the net.
+!What did the captain use to lift the star from the river?|net bridge flag|Where could you find a second picture of yourself?|Try a mirror and a bowl of water. Make a small ripple and describe what happens to the reflection.
+
+@foxrail|The Humming/Box|Mysteries|station|box train feather bell fox drum|train drum bell|fox train|1 5 10
+At the station, Fox found three striped boxes waiting for the hill train.|车站里有三只条纹箱子，正等着搭乘上山的小火车。|How could we tell them apart?|station crate:338,300,.83 crate:599,300,.83 crate:862,300,.83
+One held the missing star. One held a drum. One held twelve little bells.|一只装着失踪的星灯，一只装着鼓，还有一只装着十二只小铃铛。|Which box should we open?|close star:356,232,.68 drum:594,293,.76 bells:855,253,.84
+“No peeking,” said the guard. “These boxes belong to somebody else.”|“不许偷看，”列车员说，“这些都是别人的箱子。”|How else could we look inside?|station guard:348,249,.94 fox:607,244,.88 crate:858,329,.71
+“May we listen?” asked Fox. The guard handed him a soft feather.|“那能听听吗？”狐狸问。列车员递给他一根软羽毛。|What could a feather help us do?|station fox:375,268,1.06 feather:602,189,.69,28 guard:842,255,.92
+The first box jingled as the train rolled forward. Owl drew a bell.|火车一开动，第一只箱子叮铃作响。猫头鹰画下一只铃铛。|Which sound crossed one box off our list?|carriage crate:463,322,1.08 +bells:461,147,.62 owl:821,267,.83
+The second box went boom when Fox tapped it with his paw.|狐狸用爪子敲了敲第二只箱子。咚！|What might be stretched tight inside?|carriage fox:375,247,1.03 crate:750,322,1.08 +drum:757,144,.59
+The third box hummed. Fox put his ear against it. The humming stopped.|第三只箱子嗡嗡响。狐狸把耳朵贴上去，声音停了。|Can a star hum a tune?|carriage listen:414,245,1.07 crate:737,276,1.32 waves:820,116,.53
+Then the feather danced beside a tiny hole. Something inside was breathing!|接着，小孔旁的羽毛跳起舞来。里面有什么东西在呼吸！|Tap the clue that moved.|close crate:580,268,1.91 +feather:825,213,.77,-35
+The guard opened the box. A small mouse blinked in the golden light.|列车员打开箱子。一只小老鼠在金光里眨眨眼。|Who was humming in the dark?|carriage star:669,186,.84 scout:503,199,.74 crate:602,343,1.19
+“I am Pipkin. I followed that light. I thought it was my window.”|“我叫皮金。我跟着那盏灯来的，还以为是我家的窗户。”|Why would Pipkin follow a light?|carriage scout:399,255,1.08 star:753,264,1.02
+Outside, the houses disappeared in thick fog. Even the train had to stop.|外面的大雾藏起了所有房子，连火车也不得不停下。|What is hard to see in fog?|fog train:568,279,1.43 mist:763,262,.81
+“My sister is still out there,” whispered Pipkin. Three knocks answered from the tunnel.|“我妹妹还在外头。”皮金小声说。隧道里传来了三声敲击。|Who could be knocking back?|tunnel scout:345,341,.71 fox:578,259,.99 waves:869,223,.76
+?5|Which object did Owl draw after the jingling sound?|bell|The bells jingled when the train moved.|drum|A drum makes a deeper sound. Try a jingle.|Owl drew/a little bell.
+?7|If two boxes hold instruments, what is left for the third one?|The last box/must hold the star.
+?8|Which clue suggests something alive is inside?|feather|A little breath could move that feather.|train|The train moves all three boxes. Look by the hole.|Something made/the feather move.
+!Which instrument made the deep boom?|drum bell feather|What sounds could you recognise without looking?|Close your eyes while someone taps a book and a cushion. Guess the object, then swap roles.
+
+@foxhill|Knocks in/the Fog|Mysteries|tunnel|mouse tunnel stick rock bell fox|tap rock hill|fox scout|2 6 10
+Three knocks came from the tunnel. Pipkin knocked three times on a rock.|隧道里传来三声敲击。皮金也在石头上敲了三下。|Can you tap three times?|tunnel scout:382,251,.93 stick:509,254,.57,36 rock:615,368,.83 waves:843,198,.68
+Three knocks came back. “My sister!” cried the little mouse.|又是三声。“是我妹妹！”小老鼠叫起来。|Would you follow that sound?|tunnel scout:432,273,1.19 waves:806,224,.97
+“Wait,” said Fox. “What if the tunnel is copying you?”|“等等，”狐狸说，“要是隧道在学你呢？”|What do we call a sound that comes back?|tunnel fox:424,257,1.15 scout:791,311,.82
+He tapped once with a stick. One knock came back, just a little softer.|他用木棍敲了一下。传回来一声，轻了一点点。|Listen for the quieter answer.|tunnel detective:366,237,.93 +stick:531,242,.81,34 rock:637,374,.93 waves:868,194,.48
+He tapped twice. Two knocks. He scratched the rock. The tunnel scratched back.|他敲两下，回了两下。他刮了一下石头，隧道也刮了一声。|Can a tunnel have claws?|tunnel fox:369,259,.97 rock:652,338,1.28 waves:830,175,.77
+“An echo,” sighed Pipkin. He put the stick down. They all stood still.|“是回声。”皮金叹气，把棍子放下。大家都安静下来。|If nobody makes a sound, what should happen?|tunnel stick:481,398,.78,5 scout:359,284,.75 fox:781,265,1.05
+One knock. Two quick taps. Then a tiny sneeze. Nobody here had sneezed.|咚。紧接着又是两下轻敲。然后一声小喷嚏。这里可没人打喷嚏。|Which part could not be our echo?|fog fox:391,277,.93 scout:598,340,.66 +puff:819,171,.87
+The sound came from behind a rock near the tunnel entrance.|声音来自隧道入口旁边的一块石头后面。|Can you find two little ears?|fog rock:654,332,1.54 ears:644,182,.68 owl:334,211,.82
+A mouse in a red scarf waved a stick. “I was calling you!”|一只系红围巾的小老鼠挥着棍子。“我在叫你呀！”|How can you tell the mice apart?|fog sister:592,245,1.27 stick:779,188,.78,-29 rock:378,351,.74
+Pipkin hugged his sister. The two mice showed Fox their little brass bell.|皮金抱住妹妹。两只小老鼠把小铜铃给狐狸看。|Who might know the sound of that bell?|fog scout:451,278,1 sister:656,274,.99 +bell:830,320,.63
+“Dad rings a bigger bell at home. We always answer with this one.”|“爸爸在家里摇大铃铛。我们总用这只小铃铛回应。”|How could the bells help in the fog?|close bell:426,272,1.33 bell:786,333,.68
+A low bell sounded over the river. Down below, three windows began to glow.|河上传来低沉的铃声。山下，三扇窗户亮了。|Which window belongs to Dad?|mistbay fox:362,291,.91 cottages:760,247,1.37
+?4|What did Fox use to test the sound?|stick|The stick tapped the rock just once.|bell|The bell comes later. What did Fox hold?|He tapped the rock/with a stick.
+?6|How could we tell a real knock from an echo?|We could wait/and listen in silence.
+?8|What did Fox hear that nobody near him had made?|sneeze|A new sound means someone else is close.|stick|The stick made a tap. What came after the taps?|I heard a sneeze/that was not an echo.
+!Where did the little mouse hide near the tunnel?|rock boat train|How would you answer a secret knock?|One person taps a pattern. Copy it once. Then change just one beat and see who notices.
+
+@foxlight|The Window/That Winked|Mysteries|mistbay|window bell star lamp mouse fox|bell star lamp|fox lantern|1 6 12
+Three windows glowed across the river. Which one was home for the two mice?|河对岸有三扇发光的窗。哪一扇是两只小老鼠的家？|What would you look for first?|mistbay scout:330,326,.66 sister:470,332,.62 cottages:772,221,1.32
+Pipkin rang his little bell. A big bell answered, somewhere in the fog.|皮金摇了摇小铃铛。雾里某处传来了大铃铛的回应。|Can you tell which house by sound alone?|mistbay scout:395,269,1.1 bell:571,282,.64 waves:811,196,.68
+“Dad knows our secret,” said his sister. “Two short rings and one long ring.”|“爸爸知道我们的暗号，”妹妹说，“两声短，一声长。”|Try tapping their secret code.|mistbay sister:406,270,1.04 +code:782,215,1.02
+But the wind swallowed the little bell. Fox looked at the golden star.|风声吞掉了小铃声。狐狸看向那盏金色星灯。|Can you send a message without sound?|mistbay wind:327,176,.83 fox:584,268,.95 star:830,287,.84
+“Can a lamp ring?” asked Pipkin. “No,” said Fox. “But it can wink.”|“灯会响吗？”皮金问。“不会，”狐狸说，“但它会眨眼睛。”|How could you make a lamp wink?|mistbay scout:407,305,.79 star:708,250,1.29
+He slid his hat in front of the lamp. Dark. He lifted it. Light!|他把帽子挪到灯前。黑了。拿开帽子。亮了！|What blocked the light?|close star:567,255,1.32 +cap:696,251,1.18,-16
+Two short flashes and one long flash. They waited. Nothing.|两下短闪，一下长闪。他们等着。没有回应。|Would you try the code again?|mistbay fox:353,269,1 star:605,302,.84 code:867,197,.73
+Then one window winked twice quickly and once very slowly.|接着，一扇窗户快快地眨了两下，又慢慢眨了一下。|Which window sent the answer?|mistbay cottages:604,260,2.1 +signal:618,151,.59
+“The middle window!” Both mice waved. Dad came down to meet them.|“中间那扇！”两只老鼠挥着手。爸爸走下来接他们了。|Who knew exactly what to do?|dawn scout:349,307,.79 sister:556,317,.77 dad:802,240,1.12
+Back in town, Fox hung the star on a brand new ribbon.|回到镇上，狐狸用一根崭新的丝带挂好了星灯。|What broke at the very beginning?|party fox:397,274,1.07 star:733,232,1.07 ribbon:735,88,.52
+Everyone cheered. “Now,” said Fox, “where did I put my sandwich?”|大家欢呼起来。“现在，”狐狸说，“我把三明治放哪儿了？”|Do you remember who had it last?|party fox:401,260,1.13 basket:742,351,.85 owl:882,212,.72
+The little owl pointed at his hat. “First we look,” she said. “Then we guess.”|猫头鹰指了指狐狸的帽子。“先观察，”她说，“再猜想。”|Where was the sandwich hiding?|party barefox:430,268,1.13 sandwich:746,322,.86 cap:760,210,.96,22
+?4|If the wind is too loud, what could send a signal?|lamp|Light can carry the same pattern as sound.|bell|The wind is hiding the sound. Try something bright.|We can send/a message with light.
+?7|What pattern should Dad send back?|Two short flashes/and one long flash.
+?9|What told the mice which house was theirs?|window|The middle window repeated the secret pattern.|star|Fox sent the signal with the star. What answered?|The window blinked/their secret code.
+!What did Fox use to cover the light?|hat bell ribbon|How could you send a message without talking?|Open and close your hand twice quickly and once slowly. Let your partner copy the secret signal.

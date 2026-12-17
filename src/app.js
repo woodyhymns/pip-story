@@ -2,13 +2,13 @@
 const $=s=>document.querySelector(s)
 const $$=s=>[...document.querySelectorAll(s)]
 const main=$('main'),panel=$('dialog'),header=$('header')
-const defaults={episode:0,pages:books.map(()=>0),auto:true,chinese:false,speed:1,questions:true,spots:true,awards:[],read:[],review:[],rounds:books.map(()=>0),motion:true}
+const defaults={episode:0,pages:books.map(()=>0),auto:true,chinese:false,speed:1,questions:true,spots:true,finds:[],awards:[],read:[],review:[],rounds:books.map(()=>0),motion:true}
 const storeKey='pip-pals-reader-2'
 let saved={}
 try{saved=JSON.parse(localStorage.getItem(storeKey))||{}}catch{}
 const prefs={...defaults,...saved}
 if(!books[prefs.episode])prefs.episode=0
-for(const k of ['awards','read','review','pages','rounds'])if(!Array.isArray(prefs[k]))prefs[k]=defaults[k]
+for(const k of ['finds','awards','read','review','pages','rounds'])if(!Array.isArray(prefs[k]))prefs[k]=defaults[k]
 prefs.pages=books.map((b,i)=>b.pages[prefs.pages[i]]?Number(prefs.pages[i]):0)
 prefs.rounds=books.map((b,i)=>Number(prefs.rounds[i])||0)
 if(![.7,.85,1,1.2].includes(prefs.speed))prefs.speed=1
@@ -41,6 +41,8 @@ function clearHighlight(){
 function stop(){
   clearCarry()
   sweep=null
+  clearListeningCue()
+  clearReaderWait()
   $('.stage')?.classList.remove('waiting')
   sequence++
   player.onended=player.onerror=null
@@ -61,7 +63,7 @@ function later(fn,ms){
 function syncPlayer(){
   const b=$('[data-act="play"]')
   if(b){
-    const running=active==='read'&&!paused
+    const running=(active==='read'||active==='opening')&&!paused
     b.innerHTML=icon(running?'pause':'play',36)
     b.setAttribute('aria-label',running?'Pause':paused?'Resume':'Play story')
   }
@@ -74,11 +76,15 @@ function play(id,done,track=false){
   function finish(failed=false){
     if(token!==sequence||complete)return
     complete=true
+    clearReaderWait()
     cancelAnimationFrame(frame)
     clearHighlight()
     if(failed){
+      if(warmLine?.id===id)warmLine=null
+      if(listeningCue){stop();return}
       stop()
-      if(mode==='game'&&task()&&!quiz.solved&&$('.feedback')){
+      if(track)readerNote('Tap play to hear this page again.')
+      else if(mode==='game'&&task()&&!quiz.solved&&$('.feedback')){
         $('.feedback').textContent=task().type==='listen'?'Find the '+task().key+'. Tap the speaker to retry.':'Tap the speaker to try again.'
       }else toast('Tap the speaker to try again.')
       return
@@ -88,7 +94,11 @@ function play(id,done,track=false){
   player.onended=player.onerror=null
   player.src=warmLine?.id===id&&warmLine.src?warmLine.src:audio[id]
   player.playbackRate=id.startsWith('sound-')?1:prefs.speed
-  player.onended=()=>finish()
+  if(track)watchReaderWait()
+  // An ended event also fires for a playable fragment. Use media time
+  // (independent of speed) and allow for the word alignment's rounding.
+  const lastWord=track?times[id].at(-1)[1]:cueEnds[id]
+  player.onended=()=>finish(lastWord!=null&&!(player.currentTime*1000+100>=lastWord))
   player.onerror=()=>finish(true)
   player.play().catch(()=>{if(!paused)finish(true)})
   if(track){
@@ -106,6 +116,39 @@ function play(id,done,track=false){
     }
     tick()
   }
+}
+// A slow media request and a deliberate pause between pages need different cues.
+let readerWaitTimer
+function clearReaderWait(){
+  clearTimeout(readerWaitTimer)
+  player.onplaying=player.onwaiting=null
+  $('.reader-note')?.remove()
+}
+function readerNote(message){
+  const stage=$('.stage')
+  if(!stage)return
+  let note=stage.querySelector('.reader-note')
+  if(!note){
+    note=document.createElement('span')
+    note.className='reader-note'
+    note.setAttribute('role','status')
+    stage.append(note)
+  }
+  note.textContent=message
+}
+function watchReaderWait(){
+  const waiting=()=>{
+    clearTimeout(readerWaitTimer)
+    readerWaitTimer=setTimeout(()=>{
+      if(!paused&&active==='read'&&player.readyState<3)readerNote('Loading audio…')
+    },650)
+  }
+  player.onwaiting=waiting
+  player.onplaying=()=>{
+    clearTimeout(readerWaitTimer)
+    $('.reader-note')?.remove()
+  }
+  waiting()
 }
 function say(id,el){
   stop()
@@ -137,16 +180,32 @@ function prepareNextLine(id){
   if(warmLine?.id===id)return
   const entry={id}
   warmLine=entry
+  const discard=()=>{if(warmLine===entry)warmLine=null}
   fetch(audio[id],{priority:'low'}).then(async response=>{
-    if(!response.ok||warmLine!==entry)return
+    if(warmLine!==entry)return
+    if(response.status!==200)return discard()
+    const blob=await response.blob()
+    if(blob.size!==lineBytes[id])return discard()
     const reader=new FileReader()
+    reader.onerror=reader.onabort=discard
     reader.onload=()=>{if(warmLine===entry)entry.src=reader.result}
-    reader.readAsDataURL(await response.blob())
-  }).catch(()=>{}) // Ordinary playback still requests the file on demand.
+    reader.readAsDataURL(blob)
+  }).catch(discard) // Ordinary playback still requests the file on demand.
 }
 
 function read(one=false){
-  stop();active='read';syncPlayer()
+  stop()
+  if($('.stage[data-illustration=error]'))story()
+  const stage=$('.stage')
+  if(stage?.dataset.illustration==='loading'){
+    const token=sequence
+    active='opening';syncPlayer()
+    stage.addEventListener('illustrated',()=>{
+      if(token===sequence&&!panel.open&&!document.hidden)read(one)
+    },{once:true})
+    return
+  }
+  active='read';syncPlayer()
   const id=book().id+page
   $('.voice')?.classList.add('talking')
   function narrate(){
@@ -156,6 +215,7 @@ function read(one=false){
       if(one){stop();return}
       if(withOlive()&&pauseHere()){later(guide,790);return}
       if(!prefs.auto){stop();if(prefs.questions)later(invite,520);return}
+      if(!last())readerNote('Turning the page…')
       later(()=>{
         stop()
         if(last())openPanel('end')
@@ -169,13 +229,14 @@ function read(one=false){
   }else narrate()
 }
 function togglePlay(){
+  if(active==='opening')return stop()
   if(active!=='read')return read()
   if(paused){
     paused=false
     const token=sequence
     player.play().catch(()=>{if(sequence===token)stop()})
   }else if(player.ended){stop();return}
-  else{player.pause();paused=true}
+  else{player.pause();paused=true;$('.reader-note')?.remove()}
   syncPlayer()
 }
 function point(el,id){
@@ -200,6 +261,7 @@ function point(el,id){
       burst(el)
     }
   }
+  if(book().genre)respondToClue(el,w)
   if(idNow==='picnic3'&&w==='apple'){
     $('.stage').classList.add('caught')
     w='stop';burst(el)
@@ -209,6 +271,7 @@ function point(el,id){
   if(idNow==='rain2'&&w==='leaf')$('.stage').classList.add('shelter')
   if(idNow==='rain5'&&w==='rainbow')burst(el)
   if(idNow==='night5'&&w==='door')$('.stage').classList.add('welcome')
+  const clue=takeNote(el,w)
   tag.innerHTML=`<b lang="en">${pretty(w)}</b>`
 
 
@@ -217,7 +280,11 @@ function point(el,id){
   tag.style.top=(up>=74?up-8:Math.max(65,a.bottom-b.top+12))+'px'
   tag.classList.toggle('below',up<74)
   stage.append(tag)
-  play(w,()=>{if(idNow==='rain2'&&w==='leaf')later(()=>turn(3),550);else later(stop,1100)})
+  play(w,()=>{
+    if(clue)later(()=>play(clue,stop),220)
+    else if(idNow==='rain2'&&w==='leaf')later(()=>turn(3),550)
+    else later(stop,1100)
+  })
 }
 // Each region is placed on the original 1200 x 520 artwork. Hide only its hint dot when requested.
 const regions={
@@ -262,7 +329,22 @@ function toggle(id,text){
   return `<button class="switch" role="switch" aria-checked="${prefs[id]}" data-act="toggle" data-id="${id}">${text}<i></i></button>`
 }
 function progress(){
-  return `<div class="progress"><div class="dots">${book().pages.map((p,i)=>`<button data-act="page" data-id="${i}" class="${i<page?'past':i===page?'here':''}" aria-label="Page ${i+1}" aria-current="${page===i?'step':'false'}">${i===page?pic(['dot','kite','shell'].includes(book().id)?book().stamp:'logo'):'<i></i>'}</button>`).join('')}</div><b>${page+1}<span> / ${book().pages.length}</span></b></div>`
+  return `<div class="progress"><div class="dots">${book().pages.map((p,i)=>`<button data-act="page" data-id="${i}" class="${i<page?'past':i===page?'here':''}" aria-label="Page ${i+1}" aria-current="${page===i?'step':'false'}">${i===page?pic(book().genre||['dot','kite','shell'].includes(book().id)?book().stamp:'logo'):'<i></i>'}</button>`).join('')}</div><b>${page+1}<span> / ${book().pages.length}</span></b></div>`
+}
+// In the single-file edition a pair of drawings can exceed 400k characters.
+// Keep their data URLs out of the HTML parser when turning pages.
+function mountDrawing(id,en){
+  const picture=$('.scene picture')
+  const small=document.createElement('source')
+  small.media='(max-width:650px) and (orientation:portrait)'
+  small.srcset=pictureURL(art['small-'+id])
+  const drawing=new Image()
+  drawing.className='drawing'
+  drawing.dataset.art=id
+  drawing.draggable=false
+  drawing.alt=en
+  picture.append(small,drawing)
+  drawing.src=pictureURL(art[id])
 }
 function story(){
   const id=book().id+page,[en,key,prompt]=current()
@@ -277,8 +359,8 @@ function story(){
   main.innerHTML=`<section class="reader ${book().long?'long-read':''}" aria-label="${book().title}">
     <div class="book">
       <div class="stage" data-page="${id}">
-        <div class="scene"><picture><source media="(max-width:650px) and (orientation:portrait)" srcset="${art['small-'+id]}">${pic(id,en,'drawing')}</picture>${details(id)}${spots.map(spot).join('')}</div>
-        ${episodeButton()}
+        <div class="scene"><picture></picture>${details(id)}${spots.map(spot).join('')}</div>
+        ${episodeButton()}${notebookButton()}
         <button data-act="full" class="circle expand" aria-label="${full?'Exit full screen':'Full screen'}">${icon(full?'shrink':'full',23)}</button>
         <svg class="edge" viewBox="0 0 1200 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12Q75 1 151 13T301 13 451 13 601 13 751 13 901 13 1051 13 1201 13V25H0Z" fill="#fffefa"/></svg>
       </div>
@@ -297,32 +379,20 @@ function story(){
       <div class="transport">
         <button data-act="prev" class="circle skip" aria-label="Previous page" ${page===0?'disabled':''}>${icon('prev',28)}</button>
         <button data-act="play" class="circle primary" aria-label="Play story">${icon('play',36)}</button>
-        ${last()?`<button data-act="finish" class="circle skip start-game" aria-label="Finish the story">${icon('game',32)}<span>Play</span></button>`:`<button data-act="next" class="circle skip" aria-label="Next page">${icon('next',28)}</button>`}
+        ${last()?`<button data-act="finish" class="circle skip start-game" aria-label="Finish the story">${icon('game',32)}<span>Play</span></button>`:`<button data-act="next" class="circle skip" aria-label="Next page"><span>Next</span>${icon('next',22)}</button>`}
       </div>
       <div class="options">
         <button class="subtitle-toggle" data-act="toggle" data-id="chinese" lang="zh-Hans" aria-controls="story-translation" title="Chinese subtitles"><i>${icon('check',14)}</i>${subtitles.label}</button>
         <button data-act="speed" class="rate" aria-label="Reading speed">${prefs.speed.toFixed(prefs.speed===0.85?2:1)}× ${icon('down',16)}</button>${toggle('auto','Auto-turn')}</div>
     </div>
   </section>`
+  mountDrawing(id,en)
+  clueHint()
   showSubtitles()
   if(location.hash){
     try{history.replaceState(null,'','#'+book().id+(page?'/'+(page+1):''))}catch{}
   }
-  if(location.protocol!=='file:'){
-    const drawing=$('.drawing')
-    const next=last()?null:book().id+(page+1)
-    const mobile=matchMedia('(max-width:650px) and (orientation:portrait)').matches
-    drawing.fetchPriority='high'
-    drawing.style.background='url("'+art['thumb-'+id]+'") center/cover'
-    drawing.addEventListener('load',()=>{
-      if(next&&drawing.isConnected){
-        const image=new Image()
-        image.fetchPriority='low'
-        image.src=art[(mobile?'small-':'')+next]
-      }
-    },{once:true})
-  }
-
+  if(location.protocol!=='file:')prepareIllustration($('.stage'),id,last()?null:book().id+(page+1))
 }
 function turn(i,listen=true){
   if(i<0||i>=book().pages.length)return
@@ -426,13 +496,48 @@ function game(onReady){
   </section>`
   preparePictures($('.task'),onReady)
 }
+// A child can point while the prompt is playing. Show the choice immediately,
+// but let the entire word finish before starting feedback or awarding a star.
+let listeningCue=null
+function clearListeningCue(heard=false){
+  const cue=listeningCue
+  if(!cue)return
+  listeningCue=null
+  clearTimeout(cue.timeout)
+  cue.tile?.classList.remove('listening-pick')
+  // An interrupted prompt must not turn a queued guess into a star. Keep
+  // the speaker available and remember any earlier wrong guesses on replay.
+  cue.question.needsReplay=!heard
+  if(!heard)cue.feedback.closest('.task')?.querySelectorAll('.choice').forEach(b=>b.disabled=true)
+  cue.feedback.textContent=heard?cue.help:'Tap the speaker to listen again.'
+}
+function playListeningCue(question,done){
+  const feedback=$('.feedback')
+  if(question.needsReplay){
+    $$('.choice').forEach(button=>button.disabled=quiz.wrong.includes(button.dataset.id))
+    feedback.textContent=episode===0?'Tap a fruit or drag it into the basket.':'Tap the picture you hear.'
+  }
+  const cue={question,feedback,help:feedback.textContent,tile:null}
+  listeningCue=cue
+  feedback.textContent='Listen…'
+  cue.timeout=setTimeout(()=>{if(listeningCue===cue)stop()},9000)
+  play(question.clip,()=>{
+    if(listeningCue!==cue)return
+    const choice=cue.tile?.dataset.id
+    clearListeningCue(true)
+    done()
+    if(choice&&task()===question)answer(choice)
+  })
+}
 function ask(){
   if(mode!=='game'||panel.open||!task()||quiz.solved||!picturesReady($('.task')))return
+  if(listeningCue)return
   stop()
   const b=$('.listen-again')
   b.classList.add('talking')
   const done=()=>b.classList.remove('talking')
-  if(task().type==='phonics')play('soundtask',()=>blend(task().key,done,false))
+  if(task().type==='listen')playListeningCue(task(),done)
+  else if(task().type==='phonics')play('soundtask',()=>blend(task().key,done,false))
   else if(task().type==='order'&&task().placed.length)play('olive-next',done)
   else play(task().clip,done)
 }
@@ -460,6 +565,13 @@ function answer(choice){
   if(mode!=='game'||panel.open||!task()||quiz.solved||quiz.wrong.includes(choice)||!picturesReady($('.task')))return
   const selected=$('.choice[data-id="'+choice+'"]')
   if(!selected||selected.disabled)return
+  if(listeningCue){
+    listeningCue.tile?.classList.remove('listening-pick')
+    listeningCue.tile=selected
+    selected.classList.add('listening-pick')
+    return
+  }
+  if(task().needsReplay)return
   stop()
   const {key,type}=task()
   if(choice!==key){
@@ -470,6 +582,12 @@ function answer(choice){
     if(!quiz.practice.includes(key))quiz.practice.push(key)
     selected.disabled=true
     selected.classList.add('wrong')
+    if(type==='listen'){
+      selected.insertAdjacentHTML('beforeend','<b class="tried-word" lang="en">'+pretty(choice)+'</b>')
+      $('.feedback').textContent='Try again. Listen for the next clue.'
+      play(word(choice),()=>later(ask,250))
+      return
+    }
     $('.feedback').textContent=quiz.wrong.length>1?'Try again · '+key:'Try again'
     play('retry',()=>later(ask,260))
     return
@@ -501,7 +619,7 @@ function result(){
     <p>${quiz.practice.length?'Let’s hear these again.':'Can you teach someone these words?'}</p>
     ${practiceList(quiz.practice.length?quiz.practice:book().targets)}
     <div class="actions"><button class="pill" data-act="go" data-id="game">${icon('repeat',18)}Play again</button>
-    <button class="pill green" data-act="another">${episode===books.length-1?'First story':'Next story'}${icon('next',18)}</button></div>
+    <button class="pill green" data-act="another">${episode===books.length-1?'First story':book().caseNo?'Next case':'Next story'}${icon('next',18)}</button></div>
   </section>`
 }
 function closePanel(){
@@ -521,9 +639,11 @@ function openPanel(name){
   stop()
   modal=name
   const settings=name==='settings', rates=[.7,.85,1,1.2]
-  const headline={coach:'Read with Olive',shelf:'Pick a story',settings:'Reading settings',stars:'My star garden',speed:'Reading speed',end:'The end',blend:'Sound it out'}[name]
+  const headline={notebook:'My casebook',coach:'Read with Olive',shelf:'Pick a story',settings:'Reading settings',stars:'My star garden',speed:'Reading speed',end:'The end',blend:'Sound it out'}[name]
   let body=''
-  if(name==='shelf'){
+  if(name==='notebook'){
+    body=notebook()
+  }else if(name==='shelf'){
     shelfLong=!!book().long
     body=library()
   }else if(name==='coach'){
@@ -548,7 +668,7 @@ function openPanel(name){
   }else{
     body=`<div class="reading-end">${pic(book().stamp)}<button class="discussion" data-act="talk">${icon('speaker',22)}<b lang="en">${book().reminder}</b></button>
       <p>${book().talk}</p><div class="actions"><button data-act="restart" class="pill">${icon('repeat',18)}Read again</button>
-      <button data-act="go" data-id="game" class="pill green">${icon('game',24)}Let’s play</button></div></div>`
+      <button data-act="go" data-id="game" class="pill green">${icon('game',24)}Let’s play</button></div>${nextCaseButton()}</div>`
   }
 
   panel.innerHTML=`<div class="dialog-head"><h2 id="panel-title">${headline}</h2><button autofocus class="circle close" data-act="close" aria-label="Close">${icon('close',21)}</button></div>${body}`
@@ -682,7 +802,10 @@ document.addEventListener('click',e=>{
   const {act,id}=b.dataset
   switch(act){
     case 'home':showShelf('story',mode!=='home');break
+    case 'series':
     case 'open-book':chooseVolume(id);break
+    case 'notebook':if(book().caseNo)openPanel('notebook');break
+    case 'visit':closePanel();turn(+id,false);break
     case 'filter':filterShelf(id);break
     case 'go':
       if(b.closest('nav')&&mode==='home'){showShelf(id);break}
@@ -742,6 +865,7 @@ document.addEventListener('click',e=>{
     case 'jump':selectBook(...id.split('-').map(Number),true);break
     case 'restart':selectBook(episode,0,true);break
     case 'another':selectBook((episode+1)%books.length,0,true);break
+    case 'retry-page':read();break
     case 'retry-pictures':retryPictures();break
     case 'answer':answer(id);break
     case 'ask':ask();break

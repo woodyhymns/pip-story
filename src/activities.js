@@ -8,7 +8,7 @@ function soundBoard(){
   return `<div class="blend-board">
     <p>Tap a sound, then slide across.</p>
     <div class="sound-tiles">${blends[phonicsWord].map((c,i)=>`<button data-act="piece" data-piece="${i}" data-id="${i}" aria-label="Sound ${i+1}, ${c}"><span lang="en">${c}</span><i></i></button>`).join('')}</div>
-    <div class="trail" aria-hidden="true">${pic(['kite','shell','dot'].includes(book().id)?book().stamp:'pip')}<i></i>${icon('next',21)}</div>
+    <div class="trail" aria-hidden="true">${pic(book().long?book().stamp:'pip')}<i></i>${icon('next',21)}</div>
     <div class="actions"><button class="pill" data-act="model">${icon('play',16)}Blend</button>
     <button class="green pill" data-act="whole">${icon('speaker',22)}<b lang="en">${phonicsWord}</b></button></div>
     <button class="more-word" data-act="nextsound">Next word ${icon('next',16)}</button></div>`
@@ -102,6 +102,8 @@ function burst(el){
 }
 function details(id){
   const coords=(x,y,c)=>`<i class="scenery ${c}" style="--x:${x};--y:${y}"></i>`
+  if(id==='foxlight7')return coords(604,243,'light-code')
+  if(id==='foxlight6')return coords(605,302,'light-code')
   if(id==='picnic3')return `<div class="rolling">${pic('apple')}</div>`
   if(id==='night7')return `<div class="blanket">${pic('leaf')}</div>`
   if(id==='night3'||id==='night6')return coords(id==='night3'?880:889,268,'lantern')
@@ -157,3 +159,23 @@ document.addEventListener('pointerup',e=>{
   trace=null
 })
 document.addEventListener('pointercancel',()=>{trace=null})
+
+// A short visual reply to a child's tap. These effects are decorative and do
+// not replace the spoken word, change reading progress or start a timer.
+function respondToClue(button,key){
+ if(!prefs.motion||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const water=key==='puddle'||key==='drop'||(book().id==='silver'&&key==='moon')
+ const noisy=['drum','bell','sound','sneeze'].includes(key)
+ if(!water&&!noisy){
+   if(['lamp','magnet','star','flame','wing','key','egg','feather'].includes(key))burst(button)
+   return
+ }
+ for(let n=0;n<3;n++){
+   const ring=document.createElement('span')
+   ring.className='clue-ring'
+   button.append(ring)
+   const tall=water?.36:1
+   const motion=ring.animate([{transform:'translate(-50%,-50%) scale(.17,'+(.17*tall)+')',opacity:0},{opacity:.94,offset:.28},{transform:'translate(-50%,-50%) scale(1.15,'+(1.15*tall)+')',opacity:0}],{delay:n*170,duration:930,easing:'ease-out'})
+   motion.onfinish=motion.oncancel=()=>ring.remove()
+ }
+}

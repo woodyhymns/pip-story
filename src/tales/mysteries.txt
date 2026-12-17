@@ -1,0 +1,64 @@
+@silver|Who Stole/the Moon?|Mysteries|night|moon puddle fox owl cloud leaf|moon leaf pond|fox moon|2 5 8
+Fox found a little moon shivering in a puddle outside his den.|狐狸在洞口的水洼里发现了一轮发抖的小月亮。|Where is the little moon?|fox:389,275,1 puddle:760,368,1.5 moon:765,355,.4
+He ran to fetch a blanket. When he came back, the puddle was empty!|他跑去拿毯子。回来时，水洼里的小月亮不见了！|What is missing?|fox blanket puddle
+“Who stole my moon?” cried Fox. Owl pointed to a trail of wet leaves.|“谁偷了我的小月亮？”狐狸喊道。猫头鹰指了指一路的湿叶子。|What could a wet leaf tell us?|owl:380,162,.9 fox:625,280,.86 leaf:873,355,.65,-18
+The last leaf lay in another puddle. That moon was missing too.|最后一片叶子落在另一个水洼里。那里的月亮也不见了。|Did the leaf take both moons?|puddle:600,320,1.85 leaf:520,300,.56,22
+Then a cloud slipped past the moon high above the trees.|这时，一朵云从树梢上方的月亮前飘过。|What was hiding the light?|moon:607,185,1.15 cloud:806,211,1.1 owl:368,340,.63
+Two puddles lit up at once. Fox saw a moon in each one!|两个水洼同时亮了。狐狸在每个水洼里都看到了一轮月亮！|How many moons can Fox see below?|fox:603,210,.84 puddle:360,372,1.1 moon:360,362,.31 puddle:857,374,1.1 moon:857,364,.31
+Owl dipped a wing in the puddle. A hundred little moons danced.|猫头鹰用翅膀点了一下水面，上百个月亮碎片跳起舞来。|Make the ripples with your finger.|owl:418,201,1,-14 puddle:710,337,1.7 glitter:713,324,1.13
+Fox tucked the blanket around Owl. “Just one moon. Plenty to share.”|狐狸把毯子裹在猫头鹰身上。“只有一个月亮，大家看也够啦。”|Who needed the blanket after all?|fox:386,285,.98 owl:677,266,.85 blanket:677,363,.87 moon:870,122,.48
+?4|Both moons disappeared together. Where would you look next?|cloud|One cloud could hide the light above both puddles.|leaf|Look higher. Can one leaf cover both puddles?|I would look/up at the cloud.
+?7|How could we make another little moon without touching the sky?|We could put/a bowl of water/outside.
+!What passed in front of the moon?|cloud owl leaf|What else could you see twice?|Look into a spoon together. Turn it over. Tell someone what changed.
+
+@chime|The Bell/at Midnight|Mysteries|town|bell train mouse ribbon clock bridge|bell train red|mouse bell|1 4 7
+At midnight a bell rang in the empty station. Mouse sat up in bed.|午夜，空车站里响起了铃声。小老鼠从床上坐了起来。|Who is awake?|mouse bell clock
+The clock had no bell. The door was locked from the inside.|钟上没有铃，车站的门也从里面锁着。|Could someone have come in?|clock:396,220,1.1 door:805,248,1.2
+Mouse found a little bell hanging from a red ribbon by the window.|小老鼠在窗边发现一个用红丝带挂着的小铃铛。|Which end of the ribbon can you see?|mouse:365,310,.9 window:773,236,1.25 ribbon:703,197,.48 bell:714,301,.63
+He tied the ribbon to his tail and waited. Nothing happened.|他把丝带系在尾巴上，等啊等，什么也没发生。|What would you listen for?|bell:361,298,.8 ribbon:560,326,.89,86 mouse:790,282,1.02
+Far away, a train rolled onto the bridge. The window began to shake.|远处，一列火车驶上大桥。窗户开始抖动。|What just started moving?|bridge:645,349,1.96 train:598,197,.84
+Jingle! His tail jumped. The bell rang until the train left the bridge.|叮铃！他的尾巴弹了一下。火车开下桥，铃声才停。|When did the ringing stop?|mouse:377,247,1.06,-15 ribbon:564,345,.54,67 bell:790,196,1.05,22
+Mouse put a sock over the bell. The next train made a tiny thump.|小老鼠给铃铛套上袜子。下一班火车经过，只听见轻轻的咚一声。|Why does the sock help?|mouse:385,284,.92 bell:732,202,.63 sock:751,314,.89
+At breakfast the station was full of mice. Every one wore just one sock.|早餐时，车站挤满了小老鼠。每只都只穿了一只袜子。|Where might all the other socks be?|mouse:338,271,.86 sock:377,388,.37 mouse:609,246,.97 sock:648,385,.4 mouse:864,277,.78 sock:899,386,.36
+?5|What could make the station shake without opening the door?|train|The train is heavy enough to shake the bridge.|clock|The clock ticks all night. What only comes sometimes?|The train makes/the window shake.
+?7|How could Mouse find out if the sock really works?|He could try it/with the sock/and without it.
+!What made the bell ring at midnight?|train mouse clock|Can you make a loud sound softer?|Tap a box with your hand. Wrap the box in a towel and tap again. Which sound is softer?
+
+@trail|The Silver/Letter|Mysteries|garden|snail letter leaf flower rain gate|leaf rain snail|snail letter|1 4 8
+Someone had written a silver letter on the biggest leaf in the garden.|有人在花园里最大的叶子上写了一封银色的信。|Where does the shiny line start?|leaf:609,258,1.82 trail:601,254,1.06
+Bee flew around the letter twice. “It looks like a map to me.”|蜜蜂绕着信飞了两圈。“我觉得它像张地图。”|Would you follow that line?|bee:375,207,.95 leaf:745,306,1.41 trail:751,288,.79
+The line curled past a flower, under the gate and straight up a pot.|银线绕过花，钻过门缝，直直爬上了花盆。|Trace the path in the air.|flower gate pot
+Inside the pot sat a snail beside a tiny white letter.|花盆里坐着一只蜗牛，身边有封小小的白色信。|Who might have written it?|pot:610,347,1.21 snail:585,192,.89 letter:828,257,.53,14
+“I tried to post it,” said Snail. “But the rain washed off the address.”|“我想把它寄出去，”蜗牛说，“可雨水冲掉了地址。”|What does the snail still know?|rain:581,141,.84 snail:378,326,.81 letter:791,315,.84
+“Who is it for?” asked Bee. “Someone who visits every flower.”|“你想寄给谁？”蜜蜂问。“一个每朵花都会去拜访的朋友。”|Can you guess the name?|bee:380,180,.76 flower:610,265,1.02 snail:856,349,.7
+Inside, in tiny letters, was an invitation. “Dear Bee, will you come to tea?”|里面有一封用小小的字写的邀请信。“亲爱的蜜蜂，愿意来喝茶吗？”|What will Bee say?|bee:400,250,1.13 letter:765,262,1.04,-9
+“Yes!” Bee wrote on a leaf. Snail took all afternoon to underline it.|“愿意！”蜜蜂在叶子上写道。蜗牛花了一整个下午给这句话画下划线。|How did Snail make a silver line?|bee:353,165,.79 leaf:634,327,1.75 yes:630,326,.91 snail:859,297,.74
+?4|Who could leave a silver trail all the way up a pot?|snail|A snail leaves a shiny trail as it moves.|bee|Bee can fly. What moves across the ground?|The snail left/a shiny trail.
+?6|Who visits lots of flowers, and why?|Bee visits flowers/to find food.
+!Who was invited to tea?|bee snail flower|Can you draw an invitation without words?|Make a winding path with a finger. Let a friend follow it to a pretend tea party.
+
+@boots|The Backward/Thief|Mysteries|snow|boot rabbit tracks snow hat fox|hat red wet|rabbit boot|1 5 8
+A red boot was missing. Tracks led from the gate to the kitchen.|一只红靴子不见了。一串脚印从院门通向厨房。|Which way do the toes point?|gate:375,218,.91 tracks:622,361,.99 boot:865,268,.83
+Fox followed the tracks inside. No boot. No thief. Just a wet hat.|狐狸顺着脚印进屋。没靴子，没小偷，只有一顶湿帽子。|Where would you look now?|kitchen fox:355,257,.87 tracks:594,374,.73 hat:842,303,.81
+Outside, Rabbit was hopping backwards through the snow. “Why do that?” asked Fox.|屋外，兔子正在雪地里倒着跳。“为什么这么走？”狐狸问。|Show me a backward hop.|fox:367,277,.9 rabbit:735,223,.93,-11 tracks:871,385,.61
+“So I can see my tracks!” said Rabbit. Fox looked at the toes again.|“这样我就能看到脚印啦！”兔子说。狐狸又看了看脚尖的方向。|Can tracks ever fool us?|rabbit:361,258,.91 tracks:600,358,1.11 fox:865,248,.94
+What if the thief had walked backwards too? Fox turned around.|要是小偷也在倒着走呢？狐狸转过了身。|Which end should Fox try now?|tracks:414,332,1.11 fox:762,262,1.19,7
+Beyond the gate, a red boot was sticking out of the snow.|院门外，雪堆里露出一只红靴子。|What might be inside the boot?|gate:372,233,1 boot:775,252,1.06,19 snow:778,388,.95
+“Hello!” Two ears popped out. Baby Rabbit had needed a sled.|“你好！”两只耳朵冒了出来。原来小兔宝宝需要一架雪橇。|How can a boot be a sled?|rabbit:561,142,.66 boot:600,353,1.39,-6
+Fox brought the other boot. Now two red sleds raced down the hill!|狐狸拿来了另一只靴子。这下两架红雪橇一起冲下了山坡！|Who do you think will win?|fox:371,112,.63 boot:398,259,.91,15 rabbit:751,185,.64 boot:788,349,1,15
+?3|Which animal gave Fox a new idea about the tracks?|rabbit|Rabbit moved backwards and watched the prints appear.|fox|Fox followed the prints. Who made new ones?|Rabbit hopped/backwards in the snow.
+?6|Why did the tracks seem to lead to the wrong place?|The toes pointed/away from the boot.
+!What was Baby Rabbit using as a sled?|boot hat gate|How would you leave a tricky trail?|Walk two fingers backwards across a cushion. Ask someone to guess which way they went.
+
+@crumb|The Pie/with a Door|Mysteries|kitchen|pie door mouse apple plate window|red in tap|pie mouse|1 4 8
+In the middle of a perfectly round apple pie was a perfectly square door.|圆滚滚的苹果派正中央，有一扇方方正正的小门。|What shape should a pie be?|pie:600,268,1.72 hatch:608,249,.76
+Mouse knocked. Nobody answered. He knocked again. The pie knocked back.|小老鼠敲敲门。没有人。他又敲了敲，苹果派竟然也敲了回来。|How would you knock back?|mouse:383,287,.95 pie:761,284,1.04 hatch:764,280,.45
+“Someone is eating my apple pie from the inside!” Mouse grabbed a plate.|“有人在里面偷吃我的苹果派！”小老鼠抓起了盘子。|Would a thief knock back?|apple mouse plate
+The door lifted a little. Out came a flag made from a crust.|小门抬起一条缝，一面用派皮做的小旗子伸了出来。|What could the flag mean?|pie:613,308,1.6 hatch:652,246,.67,-26 flag:575,155,.54
+Under the plate was a note. “Please count to three.”|盘子底下压着一张纸条。“请数到三。”|Can you count very slowly?|plate:427,336,1.21 letter:784,217,.93,9
+“One. Two.” The door flew open. Three tiny mice sang, “Happy birthday!”|“一，二。”门飞开了，三只小老鼠唱起了生日歌！|Who was making the noise?|mouse:420,203,.57 mouse:605,166,.66 mouse:792,208,.56 pie:605,347,1.57
+It was a cardboard pie! The real apple pie was cooling by the window.|原来是个纸板做的派！真正的苹果派正在窗边晾凉。|How would you tell the pies apart?|window:715,193,1.18 apple:353,337,.6 pie:732,350,1.1
+Mouse cut four slices. Then he moved into the pie with the door.|小老鼠切了四块派，然后搬进了那间带小门的派屋。|What would you put inside a pie house?|garden pie:585,297,1.7 hatch:588,316,.87 mouse:592,315,.49 flower:901,305,.7
+?4|Which clue looks like a signal from someone inside?|flag|Someone has pushed a little flag through the door.|plate|A plate is useful for pie. What just popped up?|I can see/a little flag.
+?7|How could you find the real pie with your eyes closed?|I could smell/the warm apple pie.
+!Where was the real pie cooling?|window door plate|What food would make a funny house?|Draw a house shaped like your favourite food. Give it a door, a window and a surprise room.

@@ -1,3 +1,4 @@
+import {collection} from './tales.mjs'
 // Each page pairs its spoken line with a picture word and an action for Together mode.
 export const books = [
   {
@@ -200,7 +201,10 @@ export const books = [
     stamp:'robot',order:[1,3,7]
   }
 ]
+books.push(...collection.map(item=>item.book))
 export const blends={
+  cart:['c','ar','t'],
+  snail:['s','n','ai','l'],lamp:['l','a','m','p'],tent:['t','e','n','t'],bed:['b','e','d'],egg:['e','gg'],puff:['p','u','ff'],fish:['f','i','sh'],
   hill:['h','i','ll'],flag:['f','l','a','g'],shell:['sh','e','ll'],crab:['c','r','a','b'],rock:['r','o','ck'],bell:['b','e','ll'],train:['t','r','ai','n'],
   wet:['w','e','t'], hat:['h','a','t'], pond:['p','o','n','d'], boat:['b','oa','t'],
   drum:['d','r','u','m'], tap:['t','a','p'], frog:['f','r','o','g'], seed:['s','ee','d'],
@@ -219,6 +223,7 @@ export const prompts = {
   'hint-poem':'Can you say it with me?', 'one-more':'One more time!',
   ...Object.fromEntries(books[0].targets.map(w=>['pack-'+w, 'Put the '+w+' in the basket.'])),
   ...Object.fromEntries(books.flatMap(book => [
+    ...(book.clues||[]).map(({page,line})=>[book.id+'-clue-'+page,line]),
     [book.id+'-question',book.question[0]], [book.id+'-talk',book.reminder],
     ...book.pages.map((p,i)=>[book.id+'-ask-'+i,p[2]]),
     ...book.targets.map(w=>['find-'+w, 'Find the '+w+'.'])
@@ -231,7 +236,7 @@ export function scripts(){
     entries[b.id+i]=line
     for (const token of line.split(' ')) entries[word(token)]=word(token)
   })
-  for(const w of [...extras,...books.flatMap(b=>b.words),...Object.keys(blends)])entries[word(w)]=w
+  for(const w of [...new Set(collection.flatMap(item=>item.frames.flatMap(f=>f.spots.map(s=>s[0])))),...extras,...books.flatMap(b=>b.words),...Object.keys(blends)])entries[word(w)]=w
   entries.pip='Pip'
   entries.a="uh"
   return entries

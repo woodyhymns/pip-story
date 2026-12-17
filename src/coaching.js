@@ -95,7 +95,7 @@ function library(){
       const artPage=b.id==='night'?3:b.id==='beat'?8:b.id==='seed'?8:0
       return `<div class="shelf-item ${i===episode?'chosen':''}">
         <button class="cover" data-act="choose" data-id="${i}">
-          ${pic('thumb-'+b.id+artPage)}<span><small>Book ${i+1} · ${b.pages.length} pages</small><b>${b.title}</b><em>${['Food & sharing','Kindness','Bedtime','A rescue','Music & feelings','How plants grow','A science mystery','Looking for wind','An ocean mystery','A picture puzzle'][i]}</em></span>${icon('next',20)}
+          ${pic('thumb-'+b.id+artPage)}<span><small>Book ${i+1} · ${b.pages.length} pages</small><b>${b.title}</b><em>${['Food & sharing','Kindness','Bedtime','A rescue','Music & feelings','How plants grow','A science mystery','Looking for wind','An ocean mystery','A picture puzzle'][i]||b.genre}</em></span>${icon('next',20)}
         </button>
         <div class="leaves">${b.pages.map((p,j)=>`<button aria-label="${b.title}, page ${j+1}" data-act="jump" data-id="${i}-${j}" class="${i===episode&&j===page?'chosen-page':''}">${pic('thumb-'+b.id+j)}<b>${j+1}</b></button>`).join('')}</div>
       </div>`
